@@ -480,6 +480,107 @@ const SCENES = [
   letter: 4, final: true
 }];
 
+/* Second version of each problem, used when the student took the second path ('b') into that scene. */
+const sgn = (n, v) => (n < 0 ? ` + ${-n}` : n > 0 ? ` − ${n}` : '') ;
+function transDiag(a, h, k) {
+  return f => {
+    if (same(f, q(a, -h, k))) return `Check the horizontal shift. The sign inside the parentheses is the opposite of the direction you move: ${h > 0 ? 'right' : 'left'} ${Math.abs(h)} means (x${sgn(h)}).`;
+    if (same(f, q(a, h, -k))) return `Check the vertical shift. ${k > 0 ? 'Up' : 'Down'} ${Math.abs(k)} means ${k > 0 ? '+' : '−'} ${Math.abs(k)} at the end.`;
+    if (same(f, q(a, -h, -k))) return 'Both shifts have the wrong sign. Recheck the left/right shift inside the parentheses and the up/down shift at the end.';
+    if (Math.abs(f(h) - k) < 1e-9) return `The shifts are right, so the vertex is ${fmtPt(h, k)}. A vertical stretch of ${a} means a = ${a}, the number in front of the parentheses.`;
+    return 'Use y = a(x − h)² + k. The stretch is a, the left/right shift is h (right is positive), and the up/down shift is k (up is positive).';
+  };
+}
+function interDiag(a, p, r, msgOther) {
+  return f => {
+    const z = x => Math.abs(f(x)) < 1e-9;
+    if (z(p) && z(r)) return `Your intercepts are right. Now put the given a value, ${fmt(a)}, in front.`;
+    if (msgOther && (z(p) || z(r))) return msgOther;
+    if (z(-p) || z(-r)) return `Check your signs. The factor (x − p) equals zero when x = p. For an intercept at x = ${fmt(p < 0 ? p : r < 0 ? r : p)}, the factor is (x${sgn(p < 0 ? p : r < 0 ? r : p)}).`;
+    return `Put a = ${fmt(a)} in front, then build one factor for each x-intercept.`;
+  };
+}
+const ALTS = {
+  'The Sealed Door': {
+    prompt: 'Press the arc that matches <span class="m">y = (x − 2)<sup>2</sup> + 3</span>.',
+    options: [
+      { p: { a: -1, h: 2, k: 3 }, fb: 'The vertex is right, but this one opens downward. Here a = 1, which is positive, so the arc opens up.' },
+      { p: { a: 1, h: 2, k: -3 }, fb: 'This vertex is at (2, −3). The k is +3, so the vertex sits three units above the x-axis.' },
+      { p: { a: 1, h: 2, k: 3 }, ok: true },
+      { p: { a: 1, h: -2, k: 3 }, fb: 'This vertex is at (−2, 3). The h in (x − h) is subtracted, so (x − 2) means h = +2.' }]
+  },
+  'The Broken Span': {
+    prompt: 'Graph <span class="m">y = (x + 1)<sup>2</sup> − 4</span>. Click the grid to place the vertex and at least two points on each side of it. Click a point again to remove it.',
+    p: { a: 1, h: -1, k: -4 },
+    hint: 'Start at the vertex (−1, −4). Since a = 1, step 1 right or left and go up 1. Step 2 right or left and go up 4.'
+  },
+  'The Arc Key': {
+    prompt: 'Choose the graph of <span class="m">y = 2(x + 1)<sup>2</sup> − 3</span>.',
+    options: [
+      { p: { a: 2, h: 1, k: -3 }, fb: 'This vertex is at (1, −3). Since the factor is (x + 1), h = −1.' },
+      { p: { a: 2, h: -1, k: -3 }, ok: true },
+      { p: { a: 0.5, h: -1, k: -3 }, fb: 'Right vertex, wrong width. This one is wide, like a = ½. When |a| is greater than 1 (like 2), the parabola gets narrower.' },
+      { p: { a: -2, h: -1, k: -3 }, fb: 'This one opens downward. The a value is 2, which is positive, so the arc opens up.' }],
+    hint: 'a = 2. Positive means it opens up. |a| > 1 means it is <i>narrower</i> than y = x². From the vertex, step 1 left or right and go up 2.'
+  },
+  'The Moving Curve': {
+    intro_b: ['In the archive you find a brass stencil of the plain curve y = x². A note is pinned to it in Varga\'s handwriting: <i>Slide me 3 units left and 4 units down, then stretch me by a factor of 2, and I will show you the way.</i>'],
+    prompt: 'Start with <span class="m">y = x<sup>2</sup></span>. Shift it <b>3 units to the left</b> and <b>4 units down</b>, with a <b>vertical stretch of 2</b>. Write the new equation in vertex form.',
+    fields: [{ label: 'Equation in vertex form  y = a(x − h)² + k', form: 'vertex', target: q(2, -3, -4), show: 'y = 2(x + 3)² − 4', diag: transDiag(2, -3, -4) }],
+    hint: 'In <span class="m">y = a(x − h)<sup>2</sup> + k</span>: a is the stretch, h is the left/right shift (left is negative), and k is the up/down shift (down is negative).'
+  },
+  'The Gorge of Echoes': {
+    intro_b: ['The map leads you to the edge of the Gorge of Echoes. A stone arch bridge lies folded at the bottom, and a note in Varga\'s handwriting is carved into the rock: <i>The bridge rises only for someone who can speak its equation.</i>',
+      'The bridge\'s curve meets ground level at x = 1 and x = −5, and its a value is 2.'],
+    prompt: 'The curve has x-intercepts <b>1</b> and <b>−5</b>, and <b>a = 2</b>. Write its equation in intercept form, <span class="m">y = a(x − p)(x − q)</span>.',
+    fields: [{ label: 'Equation in intercept form', form: 'intercept', target: x => 2 * (x - 1) * (x + 5), show: 'y = 2(x − 1)(x + 5)', diag: interDiag(2, 1, -5) }],
+    hint: 'Substitute a = 2, p = 1 and q = −5 into <span class="m">y = a(x − p)(x − q)</span>. Careful: x − (−5) is x + 5.'
+  },
+  'The Bowl': {
+    intro_b: ['The switchback trail winds into a dry reservoir. Its floor bulges up into a stone dome, and the way forward is a hatch at the very top. A gauge reads <i>HIGHEST POINT (−2, 9)</i>, and a mark shows where the dome meets ground level: x = 1.'],
+    prompt: 'A parabola has vertex <b>(−2, 9)</b>, one x-intercept at <b>x = 1</b>, and <b>a = −1</b>. Write its equation in intercept form.',
+    fields: [{ label: 'Equation in intercept form', form: 'intercept', target: x => -(x - 1) * (x + 5), show: 'y = −(x − 1)(x + 5)',
+      diag: interDiag(-1, 1, -5, 'You have one intercept. The other is the same distance from the axis of symmetry (x = −2), just on the other side.') }],
+    hint: 'The axis of symmetry is x = −2. The intercept x = 1 is 3 units to the right, so the other one is 3 units to the left. Then write <span class="m">y = −(x − 1)(x − ?)</span>.'
+  },
+  'The Lens': {
+    prompt: 'Find the vertex of <span class="m">y = −3x<sup>2</sup> − 12x + 1</span>.',
+    answer: [-2, 13],
+    wrong: (x, y) => {
+      if (x === 2) return 'Watch the signs in x = −b / (2a). Here b = −12 and a = −3, so x = 12 / (−6) = −2.';
+      if (x === -2) return 'Your x is right. Now substitute x = −2: y = −3(−2)² − 12(−2) + 1. Square first, then multiply.';
+      if (x === -4) return 'Remember the 2 in the denominator: x = −b / (2a) = 12 / (2 · −3).';
+      return 'Use x = −b / (2a) to find the x-coordinate, then plug it back in to find y.';
+    },
+    hint: 'Use <span class="m">x = −b / (2a)</span> with a = −3 and b = −12. Then substitute that x into the equation to get y.'
+  },
+  'Four Paths': {
+    prompt: 'Choose the graph of <span class="m">y = x<sup>2</sup> − 4x + 1</span>.',
+    options: [
+      { p: { a: 1, h: -2, k: -3 }, fb: 'Check the sign of the vertex\'s x: x = −b / (2a) = −(−4) / (2 · 1) = 2.' },
+      { p: { a: 1, h: 2, k: 1 }, fb: 'The c value, 1, is the y-intercept, not the bottom of the arc. Plug x = 2 in: y = 4 − 8 + 1 = −3.' },
+      { p: { a: -1, h: 2, k: 3 }, fb: 'This one opens downward. In y = x² − 4x + 1, a = 1, so the arc opens up.' },
+      { p: { a: 1, h: 2, k: -3 }, ok: true }],
+    hint: 'x = −b / (2a) = −(−4) / (2 · 1). Find that x, then substitute it to find y. Also check: the y-intercept should be c = 1.'
+  },
+  'The Nozzle': {
+    prompt: 'Graph <span class="m">y = x<sup>2</sup> − 2x − 3</span>. Plot the vertex and at least two points on each side of it.',
+    p: { a: 1, h: 1, k: -4 },
+    hint: 'Vertex: x = −b / (2a) = 2 / (2 · 1) = 1. Substitute x = 1 to find y. Then try x = 0, 2, −1 and 3.'
+  },
+  'The Source Engine': {
+    prompt: 'The master arc has vertex <b>(−1, −2)</b> and <b>a = 2</b>. Write its equation in all three forms.',
+    tip: 'Type ^ for powers, like 2(x+1)^2-2.',
+    fields: [
+      { label: 'Vertex form  y = a(x − h)² + k', form: 'vertex', target: q(2, -1, -2), show: 'y = 2(x + 1)² − 2',
+        diag: () => 'Put a = 2, h = −1 and k = −2 into y = a(x − h)² + k. Watch the signs: x − (−1) is x + 1.' },
+      { label: 'Standard form  y = ax² + bx + c', form: 'standard', target: q(2, -1, -2), show: 'y = 2x² + 4x',
+        diag: () => 'Expand the vertex form: 2(x + 1)² − 2 = 2(x² + 2x + 1) − 2. Distribute the 2, then combine.' },
+      { label: 'Intercept form  y = a(x − p)(x − q)', form: 'intercept', target: q(2, -1, -2), show: 'y = 2x(x + 2)',
+        diag: () => 'Factor the standard form. Pull out the common factor 2x. (A factor of x is the same as (x − 0).)' }]
+  }
+};
+
 const ENDINGS = {
   bold: { title: 'The Thundering Return', text: [
     'You took the fast roads, the high roads and the scary roads, and the Engine answers in kind. Water bursts from every fountain in Calderra at once, throwing huge silver arcs across the canyon. People run into the streets, soaked and cheering.',
@@ -565,9 +666,10 @@ function renderStart() {
 }
 
 function renderScene(i) {
-  const sc = SCENES[i];
   const prev = i === 0 ? 'x' : state.path[i - 1];
-  const paras = sc.intro[prev] || sc.intro.x || sc.intro.a;
+  const alt = prev === 'b' ? ALTS[SCENES[i].title] : null;
+  const sc = alt ? Object.assign({}, SCENES[i], alt) : SCENES[i];
+  const paras = (alt && alt.intro_b) || sc.intro[prev] || sc.intro.x || sc.intro.a;
   const solved = !!state.solved[i];
   let h = `<section class="card">
     <div class="eyebrow">Lock ${i + 1} of ${SCENES.length}</div>

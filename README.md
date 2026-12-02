@@ -1,6 +1,6 @@
 # Unit 4 Test Review (Intermediate): Parabola Pass
 
-A choose-your-path story for reviewing quadratics. Students solve 11 arc-locks to restart the fountains of a desert city, and after each lock they choose which way the story goes.
+A choose-your-path story for reviewing quadratics. Students solve 11 arc-locks to restart the fountains of a desert city, and after each lock they choose which way the story goes. Each path leads to a different version of the next problem, so students practice the same skill with different numbers.
 
 ## The 11 problems
 
