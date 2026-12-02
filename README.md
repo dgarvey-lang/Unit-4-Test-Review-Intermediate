@@ -1,0 +1,24 @@
+# Unit 4 Test Review (Intermediate): Parabola Pass
+
+A choose-your-path story for reviewing quadratics. Students solve 10 arc-locks to restart the fountains of a desert city, and after each lock they choose which way the story goes.
+
+## The 10 problems
+
+1. Find the vertex from vertex form
+2. Pick the graph that matches a vertex-form equation
+3. Graph vertex form with a = 1
+4. Pick the graph when a ≠ 1
+5. Write intercept form from two x-intercepts and a point
+6. Write intercept form from the vertex and one intercept
+7. Find the vertex from standard form
+8. Pick the graph that matches a standard-form equation
+9. Graph standard form
+10. Write one parabola in vertex, standard and intercept form
+
+## Completion codes
+
+Students enter their first and last name at the start. At the end they get a five-letter code made from their name, so each student's code is different. Check codes with the teacher's code checker, which is not stored in this public repository.
+
+## Running it
+
+Open `index.html` in a browser. It is one self-contained page, and progress saves in the student's browser.
