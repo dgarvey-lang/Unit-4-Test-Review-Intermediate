@@ -1,19 +1,20 @@
 # Unit 4 Test Review (Intermediate): Parabola Pass
 
-A choose-your-path story for reviewing quadratics. Students solve 10 arc-locks to restart the fountains of a desert city, and after each lock they choose which way the story goes.
+A choose-your-path story for reviewing quadratics. Students solve 11 arc-locks to restart the fountains of a desert city, and after each lock they choose which way the story goes.
 
-## The 10 problems
+## The 11 problems
 
 1. Find the vertex from vertex form
 2. Pick the graph that matches a vertex-form equation
 3. Graph vertex form with a = 1
 4. Pick the graph when a ≠ 1
-5. Write intercept form from two x-intercepts and a point
-6. Write intercept form from the vertex and one intercept
-7. Find the vertex from standard form
-8. Pick the graph that matches a standard-form equation
-9. Graph standard form
-10. Write one parabola in vertex, standard and intercept form
+5. Write vertex form from transformations (shift right 2, up 5, stretch 3)
+6. Write intercept form from two x-intercepts (a is given)
+7. Write intercept form from the vertex and one intercept (a is given)
+8. Find the vertex from standard form
+9. Pick the graph that matches a standard-form equation
+10. Graph standard form
+11. Write one parabola in vertex, standard and intercept form
 
 ## Completion codes
 

@@ -59,7 +59,7 @@ header.top { display: flex; flex-wrap: wrap; align-items: center; justify-conten
 .glyphs .lbl { font-family: var(--display); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-right: 4px; }
 .slot { width: 34px; height: 40px; border: 2px dashed var(--grid-strong); border-radius: 6px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.3rem; color: var(--water); background: var(--paper); }
 .slot.on { border-style: solid; border-color: var(--water); background: var(--water-soft); }
-.track { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.track { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
 .track span { height: 8px; border-radius: 4px; background: var(--grid-strong); }
 .track span.done { background: var(--water); }
 .track span.now { background: var(--sand); }
@@ -339,25 +339,48 @@ const SCENES = [
   success: 'With a satisfying chime, the gate unlocks. A second glyph is set into the latch.',
   letter: 1,
   choices: [
-    { t: 'The Crossroads Market', d: 'Bargain with the sand-traders for a fast ride across the gorge.' },
+    { t: 'The Crossroads Market', d: 'Bargain with the sand-traders for a fast way across the gorge.' },
     { t: 'The Garden archive', d: 'Search the dusty shelves for an old map of the Pass.' }]
+},
+{
+  title: 'The Moving Curve', skill: 'Writing an equation from transformations',
+  intro: {
+    a: ['The Crossroads Market is loud, hot and crowded. The chief sand-trader won\'t bargain until you fix his signal-flare launcher. Its built-in arc is the plain curve y = x², but the flare has to land on the trail up the Pass.',
+      '"Move it 2 to the right and 5 up," he says, "and make it three times as steep. Then we talk."'],
+    b: ['In the archive you find a brass stencil of the plain curve y = x². A note is pinned to it in Varga\'s handwriting: <i>Slide me 2 units right and 5 units up, then stretch me by a factor of 3, and I will show you the way.</i>'] },
+  prompt: 'Start with <span class="m">y = x<sup>2</sup></span>. Shift it <b>2 units to the right</b> and <b>5 units up</b>, with a <b>vertical stretch of 3</b>. Write the new equation in vertex form.',
+  type: 'expr',
+  fields: [{ label: 'Equation in vertex form  y = a(x − h)² + k', form: 'vertex', target: q(3, 2, 5), show: 'y = 3(x − 2)² + 5',
+    diag: f => {
+      const near = (g) => same(f, g);
+      if (near(q(3, -2, 5))) return 'Check the horizontal shift. Moving right 2 means (x − 2), not (x + 2). The sign inside the parentheses is the opposite of what you might expect.';
+      if (near(q(3, 2, -5))) return 'Check the vertical shift. Moving up 5 means adding 5 at the end: + 5.';
+      if (near(q(3, -2, -5))) return 'Both shifts have the wrong sign. Right 2 means (x − 2), and up 5 means + 5.';
+      if (Math.abs(f(2) - 5) < 1e-9) return 'The shifts are right, so the vertex is (2, 5). A vertical stretch of 3 means a = 3, the number in front of the parentheses.';
+      return 'Use y = a(x − h)² + k. The stretch is a, the right shift is h, and the up shift is k.';
+    } }],
+  hint: 'In <span class="m">y = a(x − h)<sup>2</sup> + k</span>: a is the stretch, h is the left/right shift (right is positive), and k is the up/down shift (up is positive).',
+  success: 'The curve settles into place with a click. Bright and steep, it points straight toward the Gorge of Echoes.',
+  choices: [
+    { t: 'The traders\' catapult', d: 'Take the chief up on his offer: a ride over the gorge in a cargo catapult.' },
+    { t: 'The hidden bridge', d: 'Follow an old map to a bridge that only rises for the right equation.' }]
 },
 {
   title: 'The Gorge of Echoes', skill: 'Intercept form from two intercepts',
   intro: {
     a: ['The sand-traders own a cargo catapult that can fling you over the Gorge of Echoes. Their chief taps a chalkboard.',
-      '"The shot leaves the ground at x = −2 and lands at x = 4. It has to pass over the ridge at (1, 9). Give me the equation and you ride for free."'],
-    b: ['Between two crumbling books you find the map. It shows a stone arch bridge across the Gorge of Echoes, and a note in Varga\'s handwriting: <i>The bridge rises only for someone who can speak its equation.</i>',
-      'The arch meets the ground at x = −2 and x = 4, and it passes through the point (1, 9).'] },
-  prompt: 'The arc has x-intercepts <b>−2</b> and <b>4</b> and passes through <b>(1, 9)</b>. Write its equation in intercept form, <span class="m">y = a(x − p)(x − q)</span>.',
+      '"The shot leaves the ground at x = −2 and lands at x = 4. The launcher\'s a value is −1. Give me the equation and you ride for free."'],
+    b: ['The map leads you to the edge of the Gorge of Echoes. A stone arch bridge lies folded at the bottom, and a note in Varga\'s handwriting is carved into the rock: <i>The bridge rises only for someone who can speak its equation.</i>',
+      'The arch meets the ground at x = −2 and x = 4, and its a value is −1.'] },
+  prompt: 'The arc has x-intercepts <b>−2</b> and <b>4</b>, and <b>a = −1</b>. Write its equation in intercept form, <span class="m">y = a(x − p)(x − q)</span>.',
   type: 'expr',
   fields: [{ label: 'Equation in intercept form', form: 'intercept', target: x => -(x + 2) * (x - 4), show: 'y = −(x + 2)(x − 4)',
     diag: f => {
-      if (Math.abs(f(-2)) < 1e-9 && Math.abs(f(4)) < 1e-9) return 'Your intercepts are right, but the a value is off. Substitute x = 1 and y = 9 into y = a(1 + 2)(1 − 4) and solve for a.';
+      if (Math.abs(f(-2)) < 1e-9 && Math.abs(f(4)) < 1e-9) return 'Your intercepts are right. Now put the given a value, −1, in front. (A coefficient of −1 can be written as just a minus sign.)';
       if (Math.abs(f(2)) < 1e-9 || Math.abs(f(-4)) < 1e-9) return 'Check your signs. The factor (x − p) equals zero when x = p. For an intercept at x = −2, the factor is (x + 2).';
-      return 'Use the intercepts for p and q, then use the point (1, 9) to solve for a.';
+      return 'Put a = −1 in front, then use the intercepts −2 and 4 for p and q.';
     } }],
-  hint: 'Put the intercepts in: <span class="m">y = a(x + 2)(x − 4)</span>. Then plug in (1, 9): 9 = a(3)(−3). Solve for a.',
+  hint: 'Substitute a = −1, p = −2 and q = 4 into <span class="m">y = a(x − p)(x − q)</span>. Careful: x − (−2) is x + 2.',
   success: 'The gorge answers your equation with an echo that goes on and on. When it fades, the way across is open.',
   choices: [
     { t: 'The crater shortcut', d: 'Drop straight down into the Great Crater. Faster, if you can climb out.' },
@@ -369,16 +392,16 @@ const SCENES = [
     a: ['You slide into the Great Crater. Its floor is a smooth bowl, and the only way out is a hatch at the very bottom. Pip paces the rim with his measuring wheel.',
       '"Lowest point is (3, −8)," he reports. "And this edge meets ground level at x = 1."'],
     b: ['The switchback trail winds into a dry reservoir shaped like a giant bowl. A gauge at the bottom reads <i>LOWEST POINT (3, −8)</i>. A mark on the rim shows where the bowl met ground level: x = 1.'] },
-  prompt: 'A parabola has vertex <b>(3, −8)</b> and one x-intercept at <b>x = 1</b>. Write its equation in intercept form.',
+  prompt: 'A parabola has vertex <b>(3, −8)</b>, one x-intercept at <b>x = 1</b>, and <b>a = 2</b>. Write its equation in intercept form.',
   type: 'expr',
   fields: [{ label: 'Equation in intercept form', form: 'intercept', target: x => 2 * (x - 1) * (x - 5), show: 'y = 2(x − 1)(x − 5)',
     diag: f => {
       const r1 = Math.abs(f(1)) < 1e-9, r5 = Math.abs(f(5)) < 1e-9;
-      if (r1 && r5) return 'Both intercepts are right. Now find a: substitute the vertex, −8 = a(3 − 1)(3 − 5), and solve.';
+      if (r1 && r5) return 'Both intercepts are right. Now put the given a value, 2, in front.';
       if (r1) return 'You have x = 1. The other intercept is the same distance from the axis of symmetry (x = 3), just on the other side.';
-      return 'The axis of symmetry passes through the vertex at x = 3. Use it to find the second intercept, then use the vertex to find a.';
+      return 'The axis of symmetry passes through the vertex at x = 3. Use it to find the second intercept, then put a = 2 in front.';
     } }],
-  hint: 'The axis of symmetry is x = 3. The intercept x = 1 is 2 units to the left, so the other one is 2 units to the right. Then plug the vertex into <span class="m">y = a(x − 1)(x − ?)</span> to find a.',
+  hint: 'The axis of symmetry is x = 3. The intercept x = 1 is 2 units to the left, so the other one is 2 units to the right. Then write <span class="m">y = 2(x − 1)(x − ?)</span>.',
   success: 'A deep clunk echoes from below and a hatch swings open. On its underside is the third glyph.',
   letter: 2,
   choices: [
@@ -478,9 +501,9 @@ function codeFor(n) {
 const glyph = i => codeFor(state.name)[i];
 
 /* ---------- state ---------- */
-const KEY = 'parabola-pass-v2';
+const KEY = 'parabola-pass-v3';
 let state;
-function fresh() { return { step: 0, name: '', path: [], solved: [], tries: Array(10).fill(0), letters: [] }; }
+function fresh() { return { step: 0, name: '', path: [], solved: [], tries: [], letters: [] }; }
 function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v.step === 'number' && (v.step === 0 || v.name)) return v; } catch (e) {} return fresh(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 state = load();
@@ -495,7 +518,7 @@ function chrome() {
   g.innerHTML = h;
   const t = document.getElementById('track');
   let th = '';
-  for (let i = 0; i < 10; i++) { const cls = state.solved[i] ? 'done' : (state.step === i + 1 ? 'now' : ''); th += `<span class="${cls}"></span>`; }
+  for (let i = 0; i < SCENES.length; i++) { const cls = state.solved[i] ? 'done' : (state.step === i + 1 ? 'now' : ''); th += `<span class="${cls}"></span>`; }
   t.innerHTML = th;
   document.getElementById('footnote').textContent = state.name ? `Traveler: ${state.name}. Progress saves in this browser.` : 'Your progress saves in this browser.';
   const r = document.getElementById('reset');
@@ -511,14 +534,14 @@ function chrome() {
 function render() {
   chrome();
   if (state.step === 0) return renderStart();
-  if (state.step > 10) return renderEnd();
+  if (state.step > SCENES.length) return renderEnd();
   renderScene(state.step - 1);
   window.scrollTo({ top: 0 });
 }
 
 function renderStart() {
   app.innerHTML = `<section class="card">
-    <div class="eyebrow">A choose-your-path story in 10 arc-locks</div>
+    <div class="eyebrow">A choose-your-path story in 11 arc-locks</div>
     <h1>The Fountains Have Stopped</h1>
     <div class="story">
       <p>Calderra is a city carved into the walls of a desert canyon. For three hundred years its Arc Fountains have thrown water across the canyon in long, shining curves to water the terraced gardens on the far side. This morning, they stopped.</p>
@@ -547,7 +570,7 @@ function renderScene(i) {
   const paras = sc.intro[prev] || sc.intro.x || sc.intro.a;
   const solved = !!state.solved[i];
   let h = `<section class="card">
-    <div class="eyebrow">Lock ${i + 1} of 10</div>
+    <div class="eyebrow">Lock ${i + 1} of ${SCENES.length}</div>
     <h2>${sc.title}</h2>
     <div class="story">${paras.map(p => `<p>${p}</p>`).join('')}</div>
     <div class="lock">
@@ -581,7 +604,7 @@ function showAfter(i) {
   if (sc.final) {
     h += `<div class="row"><button class="btn" id="fin">Restart the fountains</button></div>`;
     a.innerHTML = h;
-    document.getElementById('fin').onclick = () => { state.step = 11; save(); render(); };
+    document.getElementById('fin').onclick = () => { state.step = SCENES.length + 1; save(); render(); };
   } else {
     h += `<div class="choose-lbl">Which way do you go?</div><div class="choices">` +
       sc.choices.map((c, k) => `<button class="choice" data-k="${k}"><b>${c.t}</b>${c.d}</button>`).join('') + `</div>`;
@@ -743,8 +766,8 @@ function renderEnd() {
     <div class="story">${E.text.map(p => `<p>${p}</p>`).join('')}</div>
     <div class="choose-lbl">Your restart code</div>
     <div class="code" aria-label="Completion code ${code.split('').join(' ')}">${code}</div>
-    <div class="hint">This code belongs to <b>${esc(state.name)}</b>. Give your name and this five-letter code to your teacher to show you finished all 10 arc-locks. Another student's code won't match your name.</div>
-    <div class="stats"><span>Locks opened: 10 / 10</span><span>Wrong tries along the way: ${miss}</span><span>Ending: ${E.title}</span></div>
+    <div class="hint">This code belongs to <b>${esc(state.name)}</b>. Give your name and this five-letter code to your teacher to show you finished all ${SCENES.length} arc-locks. Another student's code won't match your name.</div>
+    <div class="stats"><span>Locks opened: ${SCENES.length} / ${SCENES.length}</span><span>Wrong tries along the way: ${miss}</span><span>Ending: ${E.title}</span></div>
     <div class="route"><b>Your route:</b> ${route.map(esc).join(' → ')}</div>
     <div class="row"><button class="btn ghost" id="again">Play again and take a different path</button></div>
   </section>`;
