@@ -387,21 +387,15 @@ const SCENES = [
     { t: 'The switchback trail', d: 'Wind slowly down to the old reservoir.' }]
 },
 {
-  title: 'The Bowl', skill: 'Intercept form from the vertex',
+  title: 'The Bowl', skill: 'Vertex form from intercept form',
   intro: {
     a: ['You slide into the Great Crater. Its floor is a smooth bowl, and the only way out is a hatch at the very bottom. Pip paces the rim with his measuring wheel.',
-      '"Lowest point is (3, −8)," he reports. "And this edge meets ground level at x = 1."'],
-    b: ['The switchback trail winds into a dry reservoir shaped like a giant bowl. A gauge at the bottom reads <i>LOWEST POINT (3, −8)</i>. A mark on the rim shows where the bowl met ground level: x = 1.'] },
-  prompt: 'A parabola has vertex <b>(3, −8)</b>, one x-intercept at <b>x = 1</b>, and <b>a = 2</b>. Write its equation in intercept form.',
+      '"The bowl meets ground level at x = 1 and x = 5," he reports. The hatch has a brass plate engraved <i>y = 2(x − 1)(x − 5)</i>, and under it: <i>NAME MY LOWEST POINT. VERTEX FORM ONLY.</i>'],
+    b: ['The switchback trail winds into a dry reservoir shaped like a giant bowl. A hatch sits at the very bottom. Its plate reads <i>y = 2(x − 1)(x − 5)</i>, and under it: <i>NAME MY LOWEST POINT. VERTEX FORM ONLY.</i>'] },
+  prompt: 'Rewrite <span class="m">y = 2(x − 1)(x − 5)</span> in vertex form, <span class="m">y = a(x − h)<sup>2</sup> + k</span>.',
   type: 'expr',
-  fields: [{ label: 'Equation in intercept form', form: 'intercept', target: x => 2 * (x - 1) * (x - 5), show: 'y = 2(x − 1)(x − 5)',
-    diag: f => {
-      const r1 = Math.abs(f(1)) < 1e-9, r5 = Math.abs(f(5)) < 1e-9;
-      if (r1 && r5) return 'Both intercepts are right. Now put the given a value, 2, in front.';
-      if (r1) return 'You have x = 1. The other intercept is the same distance from the axis of symmetry (x = 3), just on the other side.';
-      return 'The axis of symmetry passes through the vertex at x = 3. Use it to find the second intercept, then put a = 2 in front.';
-    } }],
-  hint: 'The axis of symmetry is x = 3. The intercept x = 1 is 2 units to the left, so the other one is 2 units to the right. Then write <span class="m">y = 2(x − 1)(x − ?)</span>.',
+  fields: [{ label: 'Equation in vertex form  y = a(x − h)² + k', form: 'vertex', target: q(2, 3, -8), show: 'y = 2(x − 3)² − 8', diag: vfDiag(2, 3, -8, 1, 5) }],
+  hint: 'The vertex is halfway between the x-intercepts: x = (1 + 5) ÷ 2 = 3. Plug x = 3 into the equation to find k. The a value stays the same: 2.',
   success: 'A deep clunk echoes from below and a hatch swings open. On its underside is the third glyph.',
   letter: 2,
   choices: [
@@ -463,9 +457,9 @@ const SCENES = [
 {
   title: 'The Source Engine', skill: 'Writing all three forms',
   intro: {
-    a: ['You throw the lever. The Engine roars, then shudders. Red lights blink across the core panel: MASTER ARC UNDEFINED. The core needs its arc written three ways before it can hold full pressure.'],
+    a: ['You throw the lever. The Engine roars, then shudders. Red lights blink across the core panel: MASTER ARC UNDEFINED. The core needs its arc written in all three forms before it can hold full pressure.'],
     b: ['Valve by valve, the Engine hums awake. At its heart is one last panel with three empty slots and a label: MASTER ARC. ENTER ALL FORMS.'] },
-  prompt: 'The master arc has vertex <b>(2, −8)</b> and <b>a = 2</b>. Write its equation in all three forms.',
+  prompt: 'The master arc has vertex <b>(2, −8)</b>, <b>a = 2</b>, and x-intercepts <b>0</b> and <b>4</b>. Write its equation in all three forms.',
   type: 'expr',
   tip: 'Type ^ for powers, like 2(x-2)^2-8.',
   fields: [
@@ -474,8 +468,8 @@ const SCENES = [
     { label: 'Standard form  y = ax² + bx + c', form: 'standard', target: q(2, 2, -8), show: 'y = 2x² − 8x',
       diag: () => 'Expand the vertex form: 2(x − 2)² − 8 = 2(x² − 4x + 4) − 8. Distribute the 2, then combine.' },
     { label: 'Intercept form  y = a(x − p)(x − q)', form: 'intercept', target: q(2, 2, -8), show: 'y = 2x(x − 4)',
-      diag: () => 'Factor the standard form. Pull out the common factor 2x. (A factor of x is the same as (x − 0).)' }],
-  hint: 'Vertex form comes straight from (h, k) and a. Expand it for standard form. For intercept form, factor: the standard form has no constant term, so x is a common factor.',
+      diag: () => 'Use the x-intercepts 0 and 4 with a = 2. An intercept at 0 gives the factor (x − 0), which is just x.' }],
+  hint: 'Vertex form comes straight from the vertex (h, k) and a. Expand it to get standard form. Intercept form comes straight from the x-intercepts and a.',
   success: 'The three slots light up one by one. The Engine\'s heartbeat steadies, and the fifth glyph appears in the center of the core.',
   letter: 4, final: true
 }];
@@ -489,6 +483,14 @@ function transDiag(a, h, k) {
     if (same(f, q(a, -h, -k))) return 'Both shifts have the wrong sign. Recheck the left/right shift inside the parentheses and the up/down shift at the end.';
     if (Math.abs(f(h) - k) < 1e-9) return `The shifts are right, so the vertex is ${fmtPt(h, k)}. A vertical stretch of ${a} means a = ${a}, the number in front of the parentheses.`;
     return 'Use y = a(x − h)² + k. The stretch is a, the left/right shift is h (right is positive), and the up/down shift is k (up is positive).';
+  };
+}
+function vfDiag(a, h, k, p, r) {
+  return f => {
+    if (Math.abs(f(h) - k) < 1e-9 && same(f, x => f(h) + (f(h + 1) - f(h)) * (x - h) * (x - h))) return `Your vertex ${fmtPt(h, k)} is right, but the a value changed. Rewriting the equation doesn't change a, so keep a = ${fmt(a)}.`;
+    if (same(f, q(a, -h, k)) || same(f, q(a, -h, f(-h)))) return `Check the sign inside the parentheses. The vertex's x is ${fmt(h)}, so the factor is (x${sgn(h)}).`;
+    if (same(f, x => a * (x - h) * (x - h) + f(h))) return `The axis of symmetry x = ${fmt(h)} is right. Now find k: plug x = ${fmt(h)} into the original equation.`;
+    return `The vertex is halfway between the x-intercepts ${fmt(p)} and ${fmt(r)}: x = (${fmt(p)} + ${fmt(r)}) ÷ 2 = ${fmt(h)}. Then plug that x in to find k, and keep a = ${fmt(a)}.`;
   };
 }
 function interDiag(a, p, r, msgOther) {
@@ -537,11 +539,10 @@ const ALTS = {
     hint: 'Substitute a = 2, p = 1 and q = −5 into <span class="m">y = a(x − p)(x − q)</span>. Careful: x − (−5) is x + 5.'
   },
   'The Bowl': {
-    intro_b: ['The switchback trail winds into a dry reservoir. Its floor bulges up into a stone dome, and the way forward is a hatch at the very top. A gauge reads <i>HIGHEST POINT (−2, 9)</i>, and a mark shows where the dome meets ground level: x = 1.'],
-    prompt: 'A parabola has vertex <b>(−2, 9)</b>, one x-intercept at <b>x = 1</b>, and <b>a = −1</b>. Write its equation in intercept form.',
-    fields: [{ label: 'Equation in intercept form', form: 'intercept', target: x => -(x - 1) * (x + 5), show: 'y = −(x − 1)(x + 5)',
-      diag: interDiag(-1, 1, -5, 'You have one intercept. The other is the same distance from the axis of symmetry (x = −2), just on the other side.') }],
-    hint: 'The axis of symmetry is x = −2. The intercept x = 1 is 3 units to the right, so the other one is 3 units to the left. Then write <span class="m">y = −(x − 1)(x − ?)</span>.'
+    intro_b: ['The switchback trail winds into a dry reservoir. Its floor bulges up into a stone dome, and the way forward is a hatch at the very top. The hatch\'s plate reads <i>y = −(x − 1)(x + 5)</i>, and under it: <i>NAME MY HIGHEST POINT. VERTEX FORM ONLY.</i>'],
+    prompt: 'Rewrite <span class="m">y = −(x − 1)(x + 5)</span> in vertex form, <span class="m">y = a(x − h)<sup>2</sup> + k</span>.',
+    fields: [{ label: 'Equation in vertex form  y = a(x − h)² + k', form: 'vertex', target: q(-1, -2, 9), show: 'y = −(x + 2)² + 9', diag: vfDiag(-1, -2, 9, 1, -5) }],
+    hint: 'The x-intercepts are 1 and −5. The vertex is halfway between them: x = (1 + (−5)) ÷ 2 = −2. Plug x = −2 into the equation to find k. The a value stays the same: −1.'
   },
   'The Lens': {
     prompt: 'Find the vertex of <span class="m">y = −3x<sup>2</sup> − 12x + 1</span>.',
@@ -569,7 +570,7 @@ const ALTS = {
     hint: 'Vertex: x = −b / (2a) = 2 / (2 · 1) = 1. Substitute x = 1 to find y. Then try x = 0, 2, −1 and 3.'
   },
   'The Source Engine': {
-    prompt: 'The master arc has vertex <b>(−1, −2)</b> and <b>a = 2</b>. Write its equation in all three forms.',
+    prompt: 'The master arc has vertex <b>(−1, −2)</b>, <b>a = 2</b>, and x-intercepts <b>0</b> and <b>−2</b>. Write its equation in all three forms.',
     tip: 'Type ^ for powers, like 2(x+1)^2-2.',
     fields: [
       { label: 'Vertex form  y = a(x − h)² + k', form: 'vertex', target: q(2, -1, -2), show: 'y = 2(x + 1)² − 2',
@@ -577,7 +578,7 @@ const ALTS = {
       { label: 'Standard form  y = ax² + bx + c', form: 'standard', target: q(2, -1, -2), show: 'y = 2x² + 4x',
         diag: () => 'Expand the vertex form: 2(x + 1)² − 2 = 2(x² + 2x + 1) − 2. Distribute the 2, then combine.' },
       { label: 'Intercept form  y = a(x − p)(x − q)', form: 'intercept', target: q(2, -1, -2), show: 'y = 2x(x + 2)',
-        diag: () => 'Factor the standard form. Pull out the common factor 2x. (A factor of x is the same as (x − 0).)' }]
+        diag: () => 'Use the x-intercepts 0 and −2 with a = 2. An intercept at 0 gives the factor x, and an intercept at −2 gives (x + 2).' }]
   }
 };
 

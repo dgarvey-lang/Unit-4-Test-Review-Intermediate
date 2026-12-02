@@ -10,11 +10,11 @@ A choose-your-path story for reviewing quadratics. Students solve 11 arc-locks t
 4. Pick the graph when a ≠ 1
 5. Write vertex form from transformations (shift right 2, up 5, stretch 3)
 6. Write intercept form from two x-intercepts (a is given)
-7. Write intercept form from the vertex and one intercept (a is given)
+7. Rewrite intercept form in vertex form
 8. Find the vertex from standard form
 9. Pick the graph that matches a standard-form equation
 10. Graph standard form
-11. Write one parabola in vertex, standard and intercept form
+11. Write one parabola in vertex, standard and intercept form (vertex, a and x-intercepts are given)
 
 ## Completion codes
 
