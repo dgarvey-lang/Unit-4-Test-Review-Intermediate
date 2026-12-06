@@ -866,10 +866,18 @@ render();
 .toolbtn.alt { background: var(--water); color: var(--paper); }
 .toolbtn:focus-visible { outline: 3px solid var(--sand); outline-offset: 2px; }
 .wrap { padding-bottom: 80px; }
-.wb { position: fixed; inset: 0; z-index: 60; background: rgba(10, 20, 26, .55); display: flex; align-items: stretch; justify-content: center;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+.wb { position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; width: min(48vw, 640px); display: flex;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) 0; }
+body.wb-open { padding-right: min(48vw, 640px); }
+body.wb-open .toolbar { right: calc(min(48vw, 640px) + 14px); }
+@media (max-width: 899px) {
+  .wb { top: auto; left: 0; width: auto; height: 58vh; padding: 0 max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); }
+  body.wb-open { padding-right: 0; padding-bottom: 58vh; }
+  body.wb-open .toolbar { right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(58vh + 10px); }
+}
+@media (min-width: 900px) { .wb-prob { display: none; } }
 .wb[hidden] { display: none; }
-.wb-card { background: var(--paper); color: var(--ink); border-radius: 14px; width: min(1000px, 100%); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+.wb-card { background: var(--paper); color: var(--ink); border-radius: 14px; width: 100%; border: 1px solid var(--grid-strong); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
 .wb-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--grid-strong); }
 .wb-top b { font-family: var(--display); font-size: 1.05rem; margin-right: auto; }
 .wb-prob { padding: 8px 14px; font-size: 0.95rem; border-bottom: 1px solid var(--grid-strong); background: var(--water-soft); }
@@ -886,7 +894,7 @@ render();
   <button type="button" class="toolbtn" id="wbOpen" aria-haspopup="dialog">✏️ Whiteboard</button>
   <a class="toolbtn alt" href="https://www.desmos.com/scientific" target="_blank" rel="noopener">🧮 Calculator</a>
 </div>
-<div class="wb" id="wb" role="dialog" aria-modal="true" aria-label="Whiteboard" hidden>
+<div class="wb" id="wb" role="region" aria-label="Whiteboard" hidden>
   <div class="wb-card">
     <div class="wb-top">
       <b>Whiteboard</b>
@@ -960,14 +968,17 @@ render();
   function open() {
     const pr = document.querySelector('#app .prompt');
     document.getElementById('wbProb').innerHTML = pr ? pr.innerHTML : '';
-    wb.hidden = false; document.body.style.overflow = 'hidden';
-    requestAnimationFrame(size);
-    document.getElementById('wbClose').focus();
+    wb.hidden = false; document.body.classList.add('wb-open');
+    requestAnimationFrame(() => { size(); if (pr && window.innerWidth < 900) pr.scrollIntoView({ block: 'start' }); });
+    document.getElementById('wbClose').focus({ preventScroll: true });
   }
-  function close() { wb.hidden = true; document.body.style.overflow = ''; openBtn.focus(); }
-  openBtn.onclick = open;
+  function close() { wb.hidden = true; document.body.classList.remove('wb-open'); openBtn.focus(); }
+  // keep the problem shown on the board in step with the page as students move on
+  new MutationObserver(() => { if (!wb.hidden) { const pr = document.querySelector('#app .prompt'); document.getElementById('wbProb').innerHTML = pr ? pr.innerHTML : ''; } })
+    .observe(document.getElementById('app'), { childList: true, subtree: true });
+  openBtn.onclick = () => (wb.hidden ? open() : close());
   document.getElementById('wbClose').onclick = close;
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !wb.hidden) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !wb.hidden && wb.contains(document.activeElement)) close(); });
   window.addEventListener('resize', () => { if (!wb.hidden) size(); });
 })();
 </script>
