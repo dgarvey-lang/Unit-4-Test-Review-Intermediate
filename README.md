@@ -4,7 +4,7 @@ A choose-your-path mystery for reviewing quadratics. Someone stole Lady Thornwoo
 
 ## Study tools
 
-Two buttons float in the corner of every screen: **Whiteboard** opens a scratch pad on the right side of the screen, next to the problem (pen, three colors, eraser, grid, undo, clear) with the current problem shown at the top, and **Calculator** opens the Desmos scientific calculator in a new tab.
+Two buttons float in the corner of every screen. **Whiteboard** opens a scratch pad (pen, three colors, eraser, grid, undo, clear) and **Calculator** opens a built-in scientific calculator (with a link to Desmos). Both open on the right side of the screen so the story and problem stay visible on the left. With both open, the whiteboard sits on top and the calculator below it.
 
 ## The 11 problems
 

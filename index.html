@@ -868,8 +868,27 @@ render();
 .wrap { padding-bottom: 80px; }
 .wb { position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; width: min(48vw, 640px); display: flex;
   padding: calc(10px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) 0; }
-body.wb-open { padding-right: min(48vw, 640px); }
-body.wb-open .toolbar { right: calc(min(48vw, 640px) + 14px); }
+body.wb-open, body.calc-open { padding-right: min(48vw, 640px); }
+body.wb-open .toolbar, body.calc-open .toolbar { right: calc(min(48vw, 640px) + 14px); }
+body.wb-open.calc-open .wb { bottom: 52%; }
+.calcp { position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; width: min(48vw, 640px); display: flex;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) 0; }
+.calcp[hidden] { display: none; }
+body.wb-open.calc-open .calcp { top: 48%; }
+.calc-card { background: var(--paper); color: var(--ink); border-radius: 14px; width: 100%; border: 1px solid var(--grid-strong); box-shadow: 0 12px 40px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; overflow: auto; }
+.calc-head { display: flex; align-items: center; gap: 8px; }
+.calc-head b { font-family: var(--display); font-size: 1.05rem; margin-right: auto; }
+.calc-in { font-family: var(--mono); font-size: 1.3rem; padding: 8px 10px; border: 2px solid var(--grid-strong); border-radius: 8px; background: var(--bg); color: var(--ink); width: 100%; box-sizing: border-box; }
+.calc-out { font-family: var(--mono); font-weight: 700; font-size: 1.4rem; color: var(--water); text-align: right; min-height: 1.5em; }
+.calc-out.err { color: var(--bad); font-size: 1rem; }
+.calc-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 460px; width: 100%; align-self: center; }
+.ck { font-family: var(--display); font-size: 1.1rem; font-weight: 700; height: 44px; border-radius: 8px; border: 1px solid var(--grid-strong); background: var(--bg); color: var(--ink); cursor: pointer; }
+.ck.num { background: var(--paper); }
+.ck.clr { color: var(--bad); }
+.ck.eq { background: var(--water); color: var(--paper); border-color: var(--water); }
+.ck:active { background: var(--water-soft); }
+.calc-link { font-size: 0.85rem; color: var(--water); text-align: center; }
+body.wb-open.calc-open .ck { height: 36px; }
 @media (max-width: 899px) {
   .wb { top: auto; left: 0; width: auto; height: 58vh; padding: 0 max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); }
   body.wb-open { padding-right: 0; padding-bottom: 58vh; }
@@ -892,7 +911,7 @@ body.wb-open .toolbar { right: calc(min(48vw, 640px) + 14px); }
 </style>
 <div class="toolbar" id="toolbar">
   <button type="button" class="toolbtn" id="wbOpen" aria-haspopup="dialog">✏️ Whiteboard</button>
-  <a class="toolbtn alt" href="https://www.desmos.com/scientific" target="_blank" rel="noopener">🧮 Calculator</a>
+  <button type="button" class="toolbtn alt" id="calcOpen" aria-expanded="false">🧮 Calculator</button>
 </div>
 <div class="wb" id="wb" role="region" aria-label="Whiteboard" hidden>
   <div class="wb-card">
@@ -913,6 +932,75 @@ body.wb-open .toolbar { right: calc(min(48vw, 640px) + 14px); }
     <div class="wb-area" id="wbArea"><canvas id="wbGridC" aria-hidden="true"></canvas><canvas id="wbC" aria-label="Drawing area. Draw with your finger, stylus, or mouse."></canvas></div>
   </div>
 </div>
+<div class="calcp" id="calcp" role="region" aria-label="Calculator" hidden>
+  <div class="calc-card">
+    <div class="calc-head"><b>Calculator</b><button type="button" class="wbt" id="calcClose" style="border-color:var(--ink)">Close ✕</button></div>
+    <input class="calc-in" id="calcIn" aria-label="Calculator input" autocomplete="off" spellcheck="false" placeholder="Type or tap, like 2(−1)² + 4(−1) + 2">
+    <div class="calc-out" id="calcOut" aria-live="polite">&nbsp;</div>
+    <div class="calc-keys" id="calcKeys"></div>
+    <a class="calc-link" href="https://www.desmos.com/scientific" target="_blank" rel="noopener">Prefer Desmos? Open it in a new tab ↗</a>
+  </div>
+</div>
+<script>
+(function () {
+  function calcEval(src) {
+    const s = String(src).replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'p').replace(/√/g, 'r').replace(/²/g, '^2');
+    let i = 0;
+    const peek = () => s[i], eat = c => { if (s[i] === c) { i++; return true; } return false; }, fail = () => { throw new Error('bad'); };
+    function expr() { let v = term(); for (;;) { if (eat('+')) v += term(); else if (eat('-')) v -= term(); else return v; } }
+    function term() { let v = unary(); for (;;) { if (eat('*')) v *= unary(); else if (eat('/')) v /= unary(); else if (peek() === '(' || peek() === 'p' || peek() === 'r') v *= unary(); else return v; } }
+    function unary() { if (eat('-')) return -unary(); if (eat('+')) return unary(); return power(); }
+    function power() { const b = primary(); if (eat('^')) return Math.pow(b, unary()); return b; }
+    function primary() {
+      const c = peek();
+      if (c === '(') { i++; const v = expr(); if (!eat(')')) fail(); return v; }
+      if (c === 'p') { i++; return Math.PI; }
+      if (c === 'r') { i++; if (eat('(')) { const v = expr(); if (!eat(')')) fail(); return Math.sqrt(v); } return Math.sqrt(primary()); }
+      const m = /^[0-9]*\.?[0-9]+|^[0-9]+\.?/.exec(s.slice(i)); if (!m) fail(); i += m[0].length; return parseFloat(m[0]);
+    }
+    const v = expr(); if (i !== s.length) fail(); if (!isFinite(v)) throw new Error('undef'); return v;
+  }
+  function fmt(v) {
+    const r = Math.round(v * 1e10) / 1e10; let out = String(r).replace('-', '−');
+    if (r % 1 !== 0) for (let d = 2; d <= 12; d++) { const n = Math.round(r * d); if (Math.abs(n / d - r) < 1e-10) { out += `  =  ${n < 0 ? '−' : ''}${Math.abs(n)}/${d}`; break; } }
+    return out;
+  }
+  window.__calcEval = calcEval; window.__calcFmt = fmt;
+  const panel = document.getElementById('calcp'), inp = document.getElementById('calcIn'), out = document.getElementById('calcOut'), btn = document.getElementById('calcOpen');
+  const keys = [['C', 'clr'], ['⌫', 'del'], ['(', '('], [')', ')'], ['x²', '²'],
+    ['7', '7'], ['8', '8'], ['9', '9'], ['÷', '÷'], ['xʸ', '^'],
+    ['4', '4'], ['5', '5'], ['6', '6'], ['×', '×'], ['√', '√('],
+    ['1', '1'], ['2', '2'], ['3', '3'], ['−', '−'], ['π', 'π'],
+    ['0', '0'], ['.', '.'], ['(−)', '−'], ['+', '+'], ['=', '=']];
+  document.getElementById('calcKeys').innerHTML = keys.map(([l, k]) => `<button type="button" class="ck${/^[0-9.]$/.test(k) ? ' num' : ''}${k === 'clr' ? ' clr' : ''}${k === '=' ? ' eq' : ''}" data-k="${k}">${l}</button>`).join('');
+  let caret = 0, justDone = false;
+  const track = () => { caret = inp.selectionStart ?? inp.value.length; };
+  inp.addEventListener('input', () => { track(); justDone = false; }); inp.addEventListener('click', track); inp.addEventListener('keyup', track);
+  const run = () => {
+    if (!inp.value.trim()) { out.innerHTML = '&nbsp;'; return; }
+    try { out.textContent = '= ' + fmt(calcEval(inp.value)); out.classList.remove('err'); justDone = true; }
+    catch (e) { out.textContent = 'Check your parentheses'; out.classList.add('err'); }
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+  panel.querySelectorAll('.ck').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.k, v = inp.value, at = Math.min(caret, v.length);
+    if (k === '=') return run();
+    if (k === 'clr') { inp.value = ''; caret = 0; out.innerHTML = '&nbsp;'; return; }
+    if (k === 'del') { if (at > 0) { inp.value = v.slice(0, at - 1) + v.slice(at); caret = at - 1; } return; }
+    if (justDone && /^[0-9.(√π]/.test(k)) { inp.value = ''; caret = 0; }
+    justDone = false;
+    const cur = inp.value, a2 = Math.min(caret, cur.length);
+    inp.value = cur.slice(0, a2) + k + cur.slice(a2); caret = a2 + k.length;
+  }));
+  function set(open) {
+    panel.hidden = !open; document.body.classList.toggle('calc-open', open); btn.setAttribute('aria-expanded', String(open));
+    window.dispatchEvent(new Event('resize'));
+    if (open) { caret = inp.value.length; inp.focus({ preventScroll: true }); } else btn.focus();
+  }
+  btn.onclick = () => set(panel.hidden);
+  document.getElementById('calcClose').onclick = () => set(false);
+})();
+</script>
 <script>
 (function () {
   const wb = document.getElementById('wb'), area = document.getElementById('wbArea');
