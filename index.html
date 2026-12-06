@@ -859,5 +859,117 @@ function renderEnd() {
 render();
 })();
 </script>
+<!-- ---------- study tools: whiteboard + calculator link ---------- -->
+<style>
+.toolbar { position: fixed; z-index: 40; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; }
+.toolbtn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); font-weight: 700; font-size: 0.95rem; padding: 10px 16px; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.22); background: var(--ink); color: var(--paper); }
+.toolbtn.alt { background: var(--water); color: var(--paper); }
+.toolbtn:focus-visible { outline: 3px solid var(--sand); outline-offset: 2px; }
+.wrap { padding-bottom: 80px; }
+.wb { position: fixed; inset: 0; z-index: 60; background: rgba(10, 20, 26, .55); display: flex; align-items: stretch; justify-content: center;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+.wb[hidden] { display: none; }
+.wb-card { background: var(--paper); color: var(--ink); border-radius: 14px; width: min(1000px, 100%); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+.wb-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--grid-strong); }
+.wb-top b { font-family: var(--display); font-size: 1.05rem; margin-right: auto; }
+.wb-prob { padding: 8px 14px; font-size: 0.95rem; border-bottom: 1px solid var(--grid-strong); background: var(--water-soft); }
+.wb-prob:empty { display: none; }
+.wb-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wbt { font: inherit; font-size: 0.9rem; font-weight: 600; min-width: 40px; height: 38px; padding: 0 10px; border-radius: 8px; border: 2px solid var(--grid-strong); background: var(--paper); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.wbt.on { border-color: var(--water); background: var(--water-soft); }
+.wbt .dot { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
+.wb-area { position: relative; flex: 1; min-height: 0; background: #ffffff; }
+.wb-area canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.wb-confirm { font-size: 0.9rem; display: inline-flex; gap: 6px; align-items: center; }
+</style>
+<div class="toolbar" id="toolbar">
+  <button type="button" class="toolbtn" id="wbOpen" aria-haspopup="dialog">✏️ Whiteboard</button>
+  <a class="toolbtn alt" href="https://www.desmos.com/scientific" target="_blank" rel="noopener">🧮 Calculator</a>
+</div>
+<div class="wb" id="wb" role="dialog" aria-modal="true" aria-label="Whiteboard" hidden>
+  <div class="wb-card">
+    <div class="wb-top">
+      <b>Whiteboard</b>
+      <div class="wb-tools" role="group" aria-label="Drawing tools">
+        <button type="button" class="wbt on" data-c="#111827" aria-label="Black pen"><span class="dot" style="background:#111827"></span></button>
+        <button type="button" class="wbt" data-c="#1d4ed8" aria-label="Blue pen"><span class="dot" style="background:#1d4ed8"></span></button>
+        <button type="button" class="wbt" data-c="#dc2626" aria-label="Red pen"><span class="dot" style="background:#dc2626"></span></button>
+        <button type="button" class="wbt" data-e="1" aria-label="Eraser">Eraser</button>
+        <button type="button" class="wbt" id="wbGrid" aria-pressed="true">Grid</button>
+        <button type="button" class="wbt" id="wbUndo">Undo</button>
+        <span id="wbClearWrap"><button type="button" class="wbt" id="wbClear">Clear</button></span>
+        <button type="button" class="wbt" id="wbClose" style="border-color:var(--ink)">Close ✕</button>
+      </div>
+    </div>
+    <div class="wb-prob" id="wbProb"></div>
+    <div class="wb-area" id="wbArea"><canvas id="wbGridC" aria-hidden="true"></canvas><canvas id="wbC" aria-label="Drawing area. Draw with your finger, stylus, or mouse."></canvas></div>
+  </div>
+</div>
+<script>
+(function () {
+  const wb = document.getElementById('wb'), area = document.getElementById('wbArea');
+  const cv = document.getElementById('wbC'), gcv = document.getElementById('wbGridC');
+  const ctx = cv.getContext('2d'), gctx = gcv.getContext('2d');
+  let strokes = [], cur = null, color = '#111827', erase = false, showGrid = true;
+  function size() {
+    const r = area.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    [cv, gcv].forEach(c => { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); });
+    drawGrid(r.width, r.height); redraw();
+  }
+  function drawGrid(w, h) {
+    gctx.clearRect(0, 0, w, h);
+    if (!showGrid) return;
+    gctx.strokeStyle = '#e3e8ec'; gctx.lineWidth = 1;
+    for (let x = 0; x <= w; x += 24) { gctx.beginPath(); gctx.moveTo(x + .5, 0); gctx.lineTo(x + .5, h); gctx.stroke(); }
+    for (let y = 0; y <= h; y += 24) { gctx.beginPath(); gctx.moveTo(0, y + .5); gctx.lineTo(w, y + .5); gctx.stroke(); }
+  }
+  function paint(s) {
+    ctx.save();
+    ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.erase ? 22 : 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    s.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] + .1, s.pts[0][1]);
+    ctx.stroke(); ctx.restore();
+  }
+  function redraw() { const r = area.getBoundingClientRect(); ctx.clearRect(0, 0, r.width, r.height); strokes.forEach(paint); }
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); cur = { color, erase, pts: [pos(e)] }; strokes.push(cur); paint(cur); });
+  cv.addEventListener('pointermove', e => { if (!cur) return; cur.pts.push(pos(e)); redraw(); });
+  const end = () => { cur = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  wb.querySelectorAll('.wbt[data-c], .wbt[data-e]').forEach(b => b.addEventListener('click', () => {
+    wb.querySelectorAll('.wbt[data-c], .wbt[data-e]').forEach(x => x.classList.toggle('on', x === b));
+    erase = !!b.dataset.e; if (b.dataset.c) color = b.dataset.c;
+  }));
+  document.getElementById('wbUndo').onclick = () => { strokes.pop(); redraw(); };
+  const gridBtn = document.getElementById('wbGrid');
+  gridBtn.classList.add('on');
+  gridBtn.onclick = () => { showGrid = !showGrid; gridBtn.classList.toggle('on', showGrid); gridBtn.setAttribute('aria-pressed', showGrid); const r = area.getBoundingClientRect(); drawGrid(r.width, r.height); };
+  const clearWrap = document.getElementById('wbClearWrap');
+  function clearBtn() {
+    clearWrap.innerHTML = '<button type="button" class="wbt" id="wbClear">Clear</button>';
+    document.getElementById('wbClear').onclick = () => {
+      clearWrap.innerHTML = '<span class="wb-confirm">Erase everything? <button type="button" class="wbt" id="wbYes">Yes</button><button type="button" class="wbt" id="wbNo">No</button></span>';
+      document.getElementById('wbYes').onclick = () => { strokes = []; redraw(); clearBtn(); };
+      document.getElementById('wbNo').onclick = clearBtn;
+    };
+  }
+  clearBtn();
+  const openBtn = document.getElementById('wbOpen');
+  function open() {
+    const pr = document.querySelector('#app .prompt');
+    document.getElementById('wbProb').innerHTML = pr ? pr.innerHTML : '';
+    wb.hidden = false; document.body.style.overflow = 'hidden';
+    requestAnimationFrame(size);
+    document.getElementById('wbClose').focus();
+  }
+  function close() { wb.hidden = true; document.body.style.overflow = ''; openBtn.focus(); }
+  openBtn.onclick = open;
+  document.getElementById('wbClose').onclick = close;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !wb.hidden) close(); });
+  window.addEventListener('resize', () => { if (!wb.hidden) size(); });
+})();
+</script>
 </body>
 </html>

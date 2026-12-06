@@ -2,6 +2,10 @@
 
 A choose-your-path mystery for reviewing quadratics. Someone stole Lady Thornwood's Golden Falcon, and five people had a key. Students solve 11 problems to unlock 11 clues, crossing suspects off as they go, and after each clue they choose where to search next. Each path leads to a different version of the next problem, so students practice the same skill with different numbers.
 
+## Study tools
+
+Two buttons float in the corner of every screen: **Whiteboard** opens a scratch pad (pen, three colors, eraser, grid, undo, clear) with the current problem shown at the top, and **Calculator** opens the Desmos scientific calculator in a new tab.
+
 ## The 11 problems
 
 1. Find the vertex from vertex form
