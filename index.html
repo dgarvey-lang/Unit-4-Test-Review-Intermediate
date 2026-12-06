@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Parabola Pass</title>
+<title>The Golden Falcon Case</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: one reading column, an engineer's field notebook. Story on top, the arc-lock (problem) below on graph paper. */
+/* Layout: one reading column, a detective's case notebook. Story on top, the locked clue (problem) below on graph paper. */
 :root {
   --bg: #e9eef0;
   --paper: #f8fafa;
@@ -149,6 +149,11 @@ button:focus-visible { outline: 3px solid var(--sand); outline-offset: 2px; }
   .card { animation: rise .35s ease-out; }
   @keyframes rise { from { transform: translateY(6px); opacity: .6; } to { transform: none; opacity: 1; } }
 }
+.suspects { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; }
+.suspects .slbl { font-family: var(--display); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-right: 2px; }
+.sus { font-size: 0.85rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--grid-strong); background: var(--paper); }
+.sus.cleared { text-decoration: line-through; opacity: 0.55; }
+.sus.guilty { background: var(--sand); color: var(--paper); border-color: var(--sand); font-weight: 700; }
 </style>
 
 </head>
@@ -157,9 +162,9 @@ button:focus-visible { outline: 3px solid var(--sand); outline-offset: 2px; }
   <header class="top">
     <div class="brand">
       <svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M2 26 Q17 -10 32 26" fill="none" stroke="var(--water)" stroke-width="3.5" stroke-linecap="round"/><circle cx="17" cy="8" r="3" fill="var(--sand)"/></svg>
-      Parabola Pass
+      The Golden Falcon Case
     </div>
-    <div class="glyphs" id="glyphs" aria-label="Code glyphs collected"></div>
+    <div class="glyphs" id="glyphs" aria-label="Case code letters found"></div>
   </header>
   <div class="track" id="track" aria-hidden="true"></div>
   <main id="app"></main>
@@ -270,10 +275,9 @@ function graphSVG(p, opt) {
 /* ---------- story & problems ---------- */
 const SCENES = [
 {
-  title: 'The City Gate', skill: 'Vertex from vertex form',
-  intro: { x: ['The city gate is the first arc-lock. Its brass plate is engraved with an equation, and below it two number wheels wait for a single point: the vertex, where the arc turns around.',
-    'Pip taps the plate with his beak. "Highest point, lowest point. Whichever it is, that\'s the vertex."'] },
-  prompt: 'The arc-lock reads <span class="m">y = −2(x + 4)<sup>2</sup> + 9</span>. What is the vertex?',
+  title: "The Missing Falcon", skill: 'Vertex from vertex form',
+  intro: { x: ["Thunder shakes Thornwood Manor. Lady Thornwood's priceless Golden Falcon statue was stolen last night.", "\"Find the thief,\" she says, \"before the guests leave tomorrow.\""] },
+  prompt: 'What is the vertex of <span class="m">y = −2(x + 4)<sup>2</sup> + 9</span>?',
   type: 'point', answer: [-4, 9],
   wrong: (x, y) => {
     if (x === 4 && y === 9) return 'Close. In y = a(x − h)² + k the h is <i>subtracted</i>. Since (x + 4) = (x − (−4)), h is −4, not 4.';
@@ -283,19 +287,15 @@ const SCENES = [
     return 'Not quite. Match the equation to y = a(x − h)² + k and read off (h, k).';
   },
   hint: 'In vertex form <span class="m">y = a(x − h)<sup>2</sup> + k</span>, the vertex is (h, k). Rewrite x + 4 as x − (−4).',
-  success: 'The wheels click into place and the gate grinds open. Beyond it the canyon road splits in two.',
+  success: "<b>Clue 1:</b> The lights went out at 9:00. When they came back on, the Falcon was gone.",
   choices: [
-    { t: 'The dry riverbed', d: 'It\'s the fastest way, but there\'s no shade and the wind is picking up.' },
-    { t: 'The old aqueduct tunnels', d: 'Slow and dark, but sheltered from the weather.' }]
+    { t: "The study", d: "Where the Falcon was kept." },
+    { t: "The front hall", d: "Where the guests are gathered." }]
 },
 {
-  title: 'The Sealed Door', skill: 'Matching a graph to vertex form',
-  intro: {
-    a: ['Halfway down the riverbed the wind turns into a wall of sand. You sprint for a stone shelter, but its door is sealed. Four arcs are carved into it, and an equation is scratched above them.',
-      'Sand stings your arms. You have maybe a minute.'],
-    b: ['The aqueduct smells like old rain. Pip\'s eye-lamp flickers on and lights up a rusted sluice gate blocking the tunnel. Four arcs are etched into the iron, and above them, an equation.',
-      'Somewhere behind you, something drips. Or skitters. Pip pretends not to hear it.'] },
-  prompt: 'Press the arc that matches <span class="m">y = (x + 3)<sup>2</sup> − 1</span>.',
+  title: "The Display Case", skill: 'Matching a graph to vertex form',
+  intro: { a: ["The Falcon's glass case sits empty. The glass isn't cracked. Not even a scratch."], b: ["The guests whisper in the front hall. Everyone looks a little guilty."] },
+  prompt: 'Choose the graph that matches <span class="m">y = (x + 3)<sup>2</sup> − 1</span>.',
   type: 'mc',
   options: [
     { p: { a: 1, h: 3, k: -1 }, fb: 'This vertex is at (3, −1). The h in (x − h) is subtracted, so (x + 3) means h = −3.' },
@@ -303,31 +303,26 @@ const SCENES = [
     { p: { a: -1, h: -3, k: -1 }, fb: 'The vertex is right, but this one opens downward. Here a = 1, which is positive, so the arc opens up.' },
     { p: { a: 1, h: -3, k: 1 }, fb: 'This vertex is at (−3, 1). The k is −1, so the vertex sits one unit below the x-axis.' }],
   hint: 'Find the vertex (h, k) first. Then decide: a > 0 opens up, a < 0 opens down.',
-  success: 'The carving glows blue and the stone slides aside. Burned into the wall behind it is the first glyph of the restart code.',
+  success: "<b>Clue 2:</b> The thief used a key. Only five people have one: the chef, the butler, the gardener, the nephew, and the singer.",
   letter: 0,
   choices: [
-    { t: 'The cliff stairs', d: 'A quick climb straight up the canyon wall. Pip is not a fan of heights.' },
-    { t: 'Follow the dripping', d: 'Head deeper underground toward the sound of running water.' }]
+    { t: "The kitchen", d: "The chef is yelling about something." },
+    { t: "The dining room", d: "Dinner stopped when the lights went out." }]
 },
 {
-  title: 'The Broken Span', skill: 'Graphing vertex form, a = 1',
-  intro: {
-    a: ['The cliff stairs end at a gap where a rope bridge used to hang. Steel pegs stick out of a gridded rock face, and the new cable has to be strung along one exact arc.',
-      'Pip covers his eyes with a wing. "Tell me when it\'s over."'],
-    b: ['The dripping leads you to a forgotten cistern. On its wall is a pegboard grid and a coil of copper pipe. A sign reads: WATER FLOWS ONLY ALONG THE TRUE CURVE.'] },
+  title: "The Chef", skill: 'Graphing vertex form, a = 1',
+  intro: { a: ["Chef Marco waves a wooden spoon. \"I was making soufflés! Ask anyone!\""], b: ["Half-eaten desserts cover the dining table. A nervous cook peeks in."] },
   prompt: 'Graph <span class="m">y = (x − 2)<sup>2</sup> − 3</span>. Click the grid to place the vertex and at least two points on each side of it. Click a point again to remove it.',
   type: 'plot', p: { a: 1, h: 2, k: -3 },
   hint: 'Start at the vertex (2, −3). Since a = 1, step 1 right or left and go up 1. Step 2 right or left and go up 4.',
-  success: 'The line snaps taut along your curve. Whatever was blocking the way is clear now.',
+  success: "<b>Clue 3:</b> Three cooks swear Chef Marco never left the kitchen. <b>The chef is cleared.</b>",
   choices: [
-    { t: 'The Windmill Terraces', d: 'Something up there is launching seeds into the sky. Loudly.' },
-    { t: 'The Glass Garden', d: 'A greenhouse built right into the cliff, glowing faintly green.' }]
+    { t: "The library", d: "Something sparkles on the carpet." },
+    { t: "The grand staircase", d: "Someone ran up it in the dark." }]
 },
 {
-  title: 'The Arc Key', skill: 'Matching a graph when a ≠ 1',
-  intro: {
-    a: ['The Windmill Terraces are chaos. A broken seed-launcher spins in circles, spraying seeds everywhere. Master Varga\'s notebook has a page about it: set the launcher to the right arc and the terrace gate will open.'],
-    b: ['Inside the Glass Garden, glass vines grow in smooth, perfect arcs. Only one of them is a key. A plaque at its root names it with an equation.'] },
+  title: "Glitter", skill: 'Matching a graph when a ≠ 1',
+  intro: { a: ["The library is silent except for the rain. Something on the carpet catches your flashlight."], b: ["The staircase carpet is still damp. Something sparkles on the bottom step."] },
   prompt: 'Choose the graph of <span class="m">y = −½(x − 2)<sup>2</sup> + 4</span>.',
   type: 'mc',
   options: [
@@ -336,18 +331,15 @@ const SCENES = [
     { p: { a: -0.5, h: -2, k: 4 }, fb: 'This vertex is at (−2, 4). Since the factor is (x − 2), h = +2.' },
     { p: { a: -0.5, h: 2, k: 4 }, ok: true }],
   hint: 'a = −½. Negative means it opens down. |a| < 1 means it is <i>wider</i> than y = x². From the vertex, step 2 left or right and go <i>down</i> 2.',
-  success: 'With a satisfying chime, the gate unlocks. A second glyph is set into the latch.',
+  success: "<b>Clue 4:</b> A trail of gold glitter leads away from the study.",
   letter: 1,
   choices: [
-    { t: 'The Crossroads Market', d: 'Bargain with the sand-traders for a fast way across the gorge.' },
-    { t: 'The Garden archive', d: 'Search the dusty shelves for an old map of the Pass.' }]
+    { t: "The butler's pantry", d: "Mr. Hale keeps the house keys there." },
+    { t: "The ballroom", d: "The party was here during the blackout." }]
 },
 {
-  title: 'The Moving Curve', skill: 'Writing an equation from transformations',
-  intro: {
-    a: ['The Crossroads Market is loud, hot and crowded. The chief sand-trader won\'t bargain until you fix his signal-flare launcher. Its built-in arc is the plain curve y = x², but the flare has to land on the trail up the Pass.',
-      '"Move it 2 to the right and 5 up," he says, "and make it three times as steep. Then we talk."'],
-    b: ['In the archive you find a brass stencil of the plain curve y = x². A note is pinned to it in Varga\'s handwriting: <i>Slide me 2 units right and 5 units up, then stretch me by a factor of 3, and I will show you the way.</i>'] },
+  title: "The Butler", skill: 'Writing an equation from transformations',
+  intro: { a: ["Mr. Hale counts the keys on his ring. \"All here,\" he says. \"I was lighting candles in the ballroom.\""], b: ["Melted candles line the ballroom walls. A guest points at Mr. Hale. \"He lit those!\""] },
   prompt: 'Start with <span class="m">y = x<sup>2</sup></span>. Shift it <b>2 units to the right</b> and <b>5 units up</b>, with a <b>vertical stretch of 3</b>. Write the new equation in vertex form.',
   type: 'expr',
   fields: [{ label: 'Equation in vertex form  y = a(x − h)² + k', form: 'vertex', target: q(3, 2, 5), show: 'y = 3(x − 2)² + 5',
@@ -360,19 +352,15 @@ const SCENES = [
       return 'Use y = a(x − h)² + k. The stretch is a, the right shift is h, and the up shift is k.';
     } }],
   hint: 'In <span class="m">y = a(x − h)<sup>2</sup> + k</span>: a is the stretch, h is the left/right shift (right is positive), and k is the up/down shift (up is positive).',
-  success: 'The curve settles into place with a click. Bright and steep, it points straight toward the Gorge of Echoes.',
+  success: "<b>Clue 5:</b> Five guests saw Mr. Hale lighting candles during the blackout. <b>The butler is cleared.</b>",
   choices: [
-    { t: 'The traders\' catapult', d: 'Take the chief up on his offer: a ride over the gorge in a cargo catapult.' },
-    { t: 'The hidden bridge', d: 'Follow an old map to a bridge that only rises for the right equation.' }]
+    { t: "The study window", d: "It was found open this morning." },
+    { t: "The mudroom", d: "Where everyone leaves wet boots." }]
 },
 {
-  title: 'The Gorge of Echoes', skill: 'Intercept form from two intercepts',
-  intro: {
-    a: ['The sand-traders own a cargo catapult that can fling you over the Gorge of Echoes. Their chief taps a chalkboard.',
-      '"The shot leaves the ground at x = −2 and lands at x = 4. The launcher\'s a value is −1. Give me the equation and you ride for free."'],
-    b: ['The map leads you to the edge of the Gorge of Echoes. A stone arch bridge lies folded at the bottom, and a note in Varga\'s handwriting is carved into the rock: <i>The bridge rises only for someone who can speak its equation.</i>',
-      'The arch meets the ground at x = −2 and x = 4, and its a value is −1.'] },
-  prompt: 'The arc has x-intercepts <b>−2</b> and <b>4</b>, and <b>a = −1</b>. Write its equation in intercept form, <span class="m">y = a(x − p)(x − q)</span>.',
+  title: "The Footprint", skill: 'Intercept form from two intercepts',
+  intro: { a: ["Rain blew in through the open study window. There's something on the floor beneath it."], b: ["Muddy boots line the mudroom wall. One set of tracks heads toward the study."] },
+  prompt: 'A parabola has x-intercepts <b>−2</b> and <b>4</b>, and <b>a = −1</b>. Write its equation in intercept form, <span class="m">y = a(x − p)(x − q)</span>.',
   type: 'expr',
   fields: [{ label: 'Equation in intercept form', form: 'intercept', target: x => -(x + 2) * (x - 4), show: 'y = −(x + 2)(x − 4)',
     diag: f => {
@@ -381,32 +369,27 @@ const SCENES = [
       return 'Put a = −1 in front, then use the intercepts −2 and 4 for p and q.';
     } }],
   hint: 'Substitute a = −1, p = −2 and q = 4 into <span class="m">y = a(x − p)(x − q)</span>. Careful: x − (−2) is x + 2.',
-  success: 'The gorge answers your equation with an echo that goes on and on. When it fades, the way across is open.',
+  success: "<b>Clue 6:</b> A small muddy footprint leads to the study. It's a size 6.",
   choices: [
-    { t: 'The crater shortcut', d: 'Drop straight down into the Great Crater. Faster, if you can climb out.' },
-    { t: 'The switchback trail', d: 'Wind slowly down to the old reservoir.' }]
+    { t: "The greenhouse", d: "Rosa the gardener works late." },
+    { t: "The garden shed", d: "Rosa keeps her boots there." }]
 },
 {
-  title: 'The Bowl', skill: 'Vertex form from intercept form',
-  intro: {
-    a: ['You slide into the Great Crater. Its floor is a smooth bowl, and the only way out is a hatch at the very bottom. Pip paces the rim with his measuring wheel.',
-      '"The bowl meets ground level at x = 1 and x = 5," he reports. The hatch has a brass plate engraved <i>y = 2(x − 1)(x − 5)</i>, and under it: <i>NAME MY LOWEST POINT. VERTEX FORM ONLY.</i>'],
-    b: ['The switchback trail winds into a dry reservoir shaped like a giant bowl. A hatch sits at the very bottom. Its plate reads <i>y = 2(x − 1)(x − 5)</i>, and under it: <i>NAME MY LOWEST POINT. VERTEX FORM ONLY.</i>'] },
+  title: "The Gardener", skill: 'Vertex form from intercept form',
+  intro: { a: ["Rosa looks up from her roses. \"I was out here fixing a leak all night,\" she grumbles."], b: ["The shed is full of tools, flowerpots, and one enormous pair of muddy boots."] },
   prompt: 'Rewrite <span class="m">y = 2(x − 1)(x − 5)</span> in vertex form, <span class="m">y = a(x − h)<sup>2</sup> + k</span>.',
   type: 'expr',
   fields: [{ label: 'Equation in vertex form  y = a(x − h)² + k', form: 'vertex', target: q(2, 3, -8), show: 'y = 2(x − 3)² − 8', diag: vfDiag(2, 3, -8, 1, 5) }],
   hint: 'The vertex is halfway between the x-intercepts: x = (1 + 5) ÷ 2 = 3. Plug x = 3 into the equation to find k. The a value stays the same: 2.',
-  success: 'A deep clunk echoes from below and a hatch swings open. On its underside is the third glyph.',
+  success: "<b>Clue 7:</b> Rosa wears a size 10 boot. The footprint was a size 6. <b>The gardener is cleared.</b>",
   letter: 2,
   choices: [
-    { t: 'The Spire of Echoes', d: 'A tall tower with a view of the whole Pass. Lots of stairs.' },
-    { t: 'The Hall of Mirrors', d: 'A long hall lined with curved mirrors. Easy to get lost in.' }]
+    { t: "The upstairs hallway", d: "A maid heard a noise up there." },
+    { t: "The guest rooms", d: "The guests are packing to leave." }]
 },
 {
-  title: 'The Lens', skill: 'Vertex from standard form',
-  intro: {
-    a: ['At the top of the Spire sits a brass telescope that can spot the Source Engine. Its aiming dial is labeled with an equation in standard form, and it only locks on at the curve\'s vertex.'],
-    b: ['The Hall of Mirrors bends your reflection into a dozen versions of you. One great dish-shaped mirror will light the way forward, but only if the lamp is set at its vertex. The dish\'s equation is carved into its frame.'] },
+  title: "The Zipper", skill: 'Vertex from standard form',
+  intro: { a: ["The upstairs hallway creaks under your feet. A maid waves you over."], b: ["Suitcases sit by every guest room door. Everyone is in a hurry to leave."] },
   prompt: 'Find the vertex of <span class="m">y = 2x<sup>2</sup> − 8x + 3</span>.',
   type: 'point', answer: [2, -5],
   wrong: (x, y) => {
@@ -416,17 +399,14 @@ const SCENES = [
     return 'Use x = −b / (2a) to find the x-coordinate, then plug it back in to find y.';
   },
   hint: 'Use <span class="m">x = −b / (2a)</span> with a = 2 and b = −8. Then substitute that x into the equation to get y.',
-  success: 'The light locks on. Far up the Pass, the Source Engine glints in the sun, and the way to reach it is finally clear.',
+  success: "<b>Clue 8:</b> The maid heard a suitcase zip shut right after the lights came back on.",
   choices: [
-    { t: 'The zipline', d: 'Shoot across the Red Gap on an old cable. Fast and terrifying.' },
-    { t: 'The irrigation channel', d: 'Follow the ancient channel upstream. Wet, but safe.' }]
+    { t: "Theo's room", d: "The nephew has been acting nervous." },
+    { t: "The sitting room", d: "Theo is hiding behind a newspaper." }]
 },
 {
-  title: 'Four Paths', skill: 'Matching a graph to standard form',
-  intro: {
-    a: ['Four cables stretch across the Red Gap, each sagging in a different arc. A sign is bolted to the post: <i>PICK THE RIGHT CABLE OR FALL.</i>',
-      'Pip clamps onto your collar and refuses to let go.'],
-    b: ['The irrigation channel splits into four streams, each curving a different way across the rock. A stone marker says only one of them leads to the Engine.'] },
+  title: "The Nephew", skill: 'Matching a graph to standard form',
+  intro: { a: ["Theo's room is a mess. He jumps when you walk in."], b: ["Theo lowers his newspaper. His right arm is in a cast."] },
   prompt: 'Choose the graph of <span class="m">y = −x<sup>2</sup> − 2x + 3</span>.',
   type: 'mc',
   options: [
@@ -435,31 +415,27 @@ const SCENES = [
     { p: { a: -1, h: 1, k: 4 }, fb: 'Check the sign of the vertex\'s x: x = −b / (2a) = −(−2) / (2 · −1) = 2 / −2 = −1.' },
     { p: { a: -1, h: -1, k: 3 }, fb: 'The c value, 3, is the y-intercept, not the top of the arc. Plug x = −1 in: y = −1 + 2 + 3 = 4.' }],
   hint: 'x = −b / (2a) = −(−2) / (2 · −1). Find that x, then substitute it to find y. Also check: the y-intercept should be c = 3.',
-  success: 'You chose well. At the end of the path, carved over an iron door, is the fourth glyph.',
+  success: "<b>Clue 9:</b> Theo broke his arm skiing last week. He couldn't have carried the heavy Falcon. <b>The nephew is cleared.</b>",
   letter: 3,
   choices: [
-    { t: 'Climb the outer wall', d: 'Go straight up the face of the Engine house.' },
-    { t: 'The maintenance entrance', d: 'Look for the workers\' door around the side.' }]
+    { t: "The music room", d: "Lila the singer is warming up." },
+    { t: "The coat closet", d: "Something sparkly is hanging inside." }]
 },
 {
-  title: 'The Nozzle', skill: 'Graphing standard form',
-  intro: {
-    a: ['You haul yourself over the wall and drop down beside the Engine\'s main nozzle. It is tilted badly. A targeting grid flickers beside it, waiting for you to plot the spray path.'],
-    b: ['The maintenance door creaks open onto the nozzle room. The main nozzle is knocked out of line, and a targeting grid hums beside it, waiting for a path.'] },
+  title: "The Singer", skill: 'Graphing standard form',
+  intro: { a: ["Lila sings scales at the piano. She stops when she sees you. \"Oh! Detective. How lovely.\""], b: ["A sequined gold gown hangs in the coat closet, still damp from the rain."] },
   prompt: 'Graph <span class="m">y = −x<sup>2</sup> + 2x + 3</span>. Plot the vertex and at least two points on each side of it.',
   type: 'plot', p: { a: -1, h: 1, k: 4 },
   hint: 'Vertex: x = −b / (2a) = −2 / (2 · −1) = 1. Substitute x = 1 to find y. Then try x = 0, 2, −1 and 3.',
-  success: 'The nozzle swivels into line with a heavy clank. Behind the last door, the Engine\'s core is waiting.',
+  success: "<b>Clue 10:</b> Lila wore a glittery gold gown last night. Her shoes are a size 6.",
   choices: [
-    { t: 'Full pressure', d: 'Throw the main lever now. Calderra needs water today.' },
-    { t: 'Slowly, valve by valve', d: 'Bring the Engine up gently so nothing breaks.' }]
+    { t: "Stop her at the door", d: "Catch Lila before she leaves." },
+    { t: "Search her room first", d: "Find proof before you accuse her." }]
 },
 {
-  title: 'The Source Engine', skill: 'Writing all three forms',
-  intro: {
-    a: ['You throw the lever. The Engine roars, then shudders. Red lights blink across the core panel: MASTER ARC UNDEFINED. The core needs its arc written in all three forms before it can hold full pressure.'],
-    b: ['Valve by valve, the Engine hums awake. At its heart is one last panel with three empty slots and a label: MASTER ARC. ENTER ALL FORMS.'] },
-  prompt: 'The master arc has vertex <b>(2, −8)</b>, <b>a = 2</b>, and x-intercepts <b>0</b> and <b>4</b>. Write its equation in all three forms.',
+  title: "The Truth", skill: 'Writing all three forms',
+  intro: { a: ["Lila is rolling her suitcase toward the front door. You step in her way. \"Going somewhere?\""], b: ["Lila's room is neat. Too neat. One hatbox is much heavier than it should be."] },
+  prompt: 'A parabola has vertex <b>(2, −8)</b>, <b>a = 2</b>, and x-intercepts <b>0</b> and <b>4</b>. Write its equation in all three forms.',
   type: 'expr',
   tip: 'Type ^ for powers, like 2(x-2)^2-8.',
   fields: [
@@ -470,7 +446,7 @@ const SCENES = [
     { label: 'Intercept form  y = a(x − p)(x − q)', form: 'intercept', target: q(2, 2, -8), show: 'y = 2x(x − 4)',
       diag: () => 'Use the x-intercepts 0 and 4 with a = 2. An intercept at 0 gives the factor (x − 0), which is just x.' }],
   hint: 'Vertex form comes straight from the vertex (h, k) and a. Expand it to get standard form. Intercept form comes straight from the x-intercepts and a.',
-  success: 'The three slots light up one by one. The Engine\'s heartbeat steadies, and the fifth glyph appears in the center of the core.',
+  success: "<b>Clue 11:</b> Inside, wrapped in a glittery scarf, is the Golden Falcon!",
   letter: 4, final: true
 }];
 
@@ -503,20 +479,20 @@ function interDiag(a, p, r, msgOther) {
   };
 }
 const ALTS = {
-  'The Sealed Door': {
-    prompt: 'Press the arc that matches <span class="m">y = (x − 2)<sup>2</sup> + 3</span>.',
+  "The Display Case": {
+    prompt: 'Choose the graph that matches <span class="m">y = (x − 2)<sup>2</sup> + 3</span>.',
     options: [
       { p: { a: -1, h: 2, k: 3 }, fb: 'The vertex is right, but this one opens downward. Here a = 1, which is positive, so the arc opens up.' },
       { p: { a: 1, h: 2, k: -3 }, fb: 'This vertex is at (2, −3). The k is +3, so the vertex sits three units above the x-axis.' },
       { p: { a: 1, h: 2, k: 3 }, ok: true },
       { p: { a: 1, h: -2, k: 3 }, fb: 'This vertex is at (−2, 3). The h in (x − h) is subtracted, so (x − 2) means h = +2.' }]
   },
-  'The Broken Span': {
+  "The Chef": {
     prompt: 'Graph <span class="m">y = (x + 1)<sup>2</sup> − 4</span>. Click the grid to place the vertex and at least two points on each side of it. Click a point again to remove it.',
     p: { a: 1, h: -1, k: -4 },
     hint: 'Start at the vertex (−1, −4). Since a = 1, step 1 right or left and go up 1. Step 2 right or left and go up 4.'
   },
-  'The Arc Key': {
+  "Glitter": {
     prompt: 'Choose the graph of <span class="m">y = 2(x + 1)<sup>2</sup> − 3</span>.',
     options: [
       { p: { a: 2, h: 1, k: -3 }, fb: 'This vertex is at (1, −3). Since the factor is (x + 1), h = −1.' },
@@ -525,26 +501,22 @@ const ALTS = {
       { p: { a: -2, h: -1, k: -3 }, fb: 'This one opens downward. The a value is 2, which is positive, so the arc opens up.' }],
     hint: 'a = 2. Positive means it opens up. |a| > 1 means it is <i>narrower</i> than y = x². From the vertex, step 1 left or right and go up 2.'
   },
-  'The Moving Curve': {
-    intro_b: ['In the archive you find a brass stencil of the plain curve y = x². A note is pinned to it in Varga\'s handwriting: <i>Slide me 3 units left and 4 units down, then stretch me by a factor of 2, and I will show you the way.</i>'],
+  "The Butler": {
     prompt: 'Start with <span class="m">y = x<sup>2</sup></span>. Shift it <b>3 units to the left</b> and <b>4 units down</b>, with a <b>vertical stretch of 2</b>. Write the new equation in vertex form.',
     fields: [{ label: 'Equation in vertex form  y = a(x − h)² + k', form: 'vertex', target: q(2, -3, -4), show: 'y = 2(x + 3)² − 4', diag: transDiag(2, -3, -4) }],
     hint: 'In <span class="m">y = a(x − h)<sup>2</sup> + k</span>: a is the stretch, h is the left/right shift (left is negative), and k is the up/down shift (down is negative).'
   },
-  'The Gorge of Echoes': {
-    intro_b: ['The map leads you to the edge of the Gorge of Echoes. A stone arch bridge lies folded at the bottom, and a note in Varga\'s handwriting is carved into the rock: <i>The bridge rises only for someone who can speak its equation.</i>',
-      'The bridge\'s curve meets ground level at x = 1 and x = −5, and its a value is 2.'],
-    prompt: 'The curve has x-intercepts <b>1</b> and <b>−5</b>, and <b>a = 2</b>. Write its equation in intercept form, <span class="m">y = a(x − p)(x − q)</span>.',
+  "The Footprint": {
+    prompt: 'A parabola has x-intercepts <b>1</b> and <b>−5</b>, and <b>a = 2</b>. Write its equation in intercept form, <span class="m">y = a(x − p)(x − q)</span>.',
     fields: [{ label: 'Equation in intercept form', form: 'intercept', target: x => 2 * (x - 1) * (x + 5), show: 'y = 2(x − 1)(x + 5)', diag: interDiag(2, 1, -5) }],
     hint: 'Substitute a = 2, p = 1 and q = −5 into <span class="m">y = a(x − p)(x − q)</span>. Careful: x − (−5) is x + 5.'
   },
-  'The Bowl': {
-    intro_b: ['The switchback trail winds into a dry reservoir. Its floor bulges up into a stone dome, and the way forward is a hatch at the very top. The hatch\'s plate reads <i>y = −(x − 1)(x + 5)</i>, and under it: <i>NAME MY HIGHEST POINT. VERTEX FORM ONLY.</i>'],
+  "The Gardener": {
     prompt: 'Rewrite <span class="m">y = −(x − 1)(x + 5)</span> in vertex form, <span class="m">y = a(x − h)<sup>2</sup> + k</span>.',
     fields: [{ label: 'Equation in vertex form  y = a(x − h)² + k', form: 'vertex', target: q(-1, -2, 9), show: 'y = −(x + 2)² + 9', diag: vfDiag(-1, -2, 9, 1, -5) }],
     hint: 'The x-intercepts are 1 and −5. The vertex is halfway between them: x = (1 + (−5)) ÷ 2 = −2. Plug x = −2 into the equation to find k. The a value stays the same: −1.'
   },
-  'The Lens': {
+  "The Zipper": {
     prompt: 'Find the vertex of <span class="m">y = −3x<sup>2</sup> − 12x + 1</span>.',
     answer: [-2, 13],
     wrong: (x, y) => {
@@ -555,7 +527,7 @@ const ALTS = {
     },
     hint: 'Use <span class="m">x = −b / (2a)</span> with a = −3 and b = −12. Then substitute that x into the equation to get y.'
   },
-  'Four Paths': {
+  "The Nephew": {
     prompt: 'Choose the graph of <span class="m">y = x<sup>2</sup> − 4x + 1</span>.',
     options: [
       { p: { a: 1, h: -2, k: -3 }, fb: 'Check the sign of the vertex\'s x: x = −b / (2a) = −(−4) / (2 · 1) = 2.' },
@@ -564,13 +536,13 @@ const ALTS = {
       { p: { a: 1, h: 2, k: -3 }, ok: true }],
     hint: 'x = −b / (2a) = −(−4) / (2 · 1). Find that x, then substitute it to find y. Also check: the y-intercept should be c = 1.'
   },
-  'The Nozzle': {
+  "The Singer": {
     prompt: 'Graph <span class="m">y = x<sup>2</sup> − 2x − 3</span>. Plot the vertex and at least two points on each side of it.',
     p: { a: 1, h: 1, k: -4 },
     hint: 'Vertex: x = −b / (2a) = 2 / (2 · 1) = 1. Substitute x = 1 to find y. Then try x = 0, 2, −1 and 3.'
   },
-  'The Source Engine': {
-    prompt: 'The master arc has vertex <b>(−1, −2)</b>, <b>a = 2</b>, and x-intercepts <b>0</b> and <b>−2</b>. Write its equation in all three forms.',
+  "The Truth": {
+    prompt: 'A parabola has vertex <b>(−1, −2)</b>, <b>a = 2</b>, and x-intercepts <b>0</b> and <b>−2</b>. Write its equation in all three forms.',
     tip: 'Type ^ for powers, like 2(x+1)^2-2.',
     fields: [
       { label: 'Vertex form  y = a(x − h)² + k', form: 'vertex', target: q(2, -1, -2), show: 'y = 2(x + 1)² − 2',
@@ -583,13 +555,18 @@ const ALTS = {
 };
 
 const ENDINGS = {
-  bold: { title: 'The Thundering Return', text: [
-    'You took the fast roads, the high roads and the scary roads, and the Engine answers in kind. Water bursts from every fountain in Calderra at once, throwing huge silver arcs across the canyon. People run into the streets, soaked and cheering.',
-    'Pip, still shaking, declares he is never going near a cliff again. Master Varga just laughs and writes your name into the Fountain-Keepers\' book.'] },
-  wise: { title: 'The Quiet Return', text: [
-    'You chose the careful roads, and the Engine wakes the same way. One by one, the fountains of Calderra stir and rise, each arc a little higher than the last, until the whole canyon is crossed with shining water.',
-    'Pip polishes his lamp, very pleased with himself. Master Varga finds you at the city gate and hands you her old brass compass. "You\'ll need this," she says. "You\'re the Fountain-Keeper now."'] }
+  bold: { title: 'Caught at the Door', text: [
+    '"Fine!" Lila cries, letting go of her suitcase. "I needed money for my next tour." Lady Thornwood hugs her Falcon tight.',
+    'Officer Ruiz snaps the handcuffs on. Case closed, Detective.'] },
+  wise: { title: 'The Hatbox Proof', text: [
+    'You carry the hatbox into the library and open it in front of everyone. The Falcon gleams. Lila sighs. "I should have stuck to singing."',
+    'Officer Ruiz leads her away. Case closed, Detective.'] }
 };
+const SUSPECTS = [['Chef Marco', 2], ['Mr. Hale, butler', 4], ['Rosa, gardener', 6], ['Theo, nephew', 8], ['Lila, singer', null]];
+function suspectBoard() {
+  if (!state.solved[1]) return '';
+  return '<div class="suspects"><span class="slbl">Suspects</span>' + SUSPECTS.map(([n, k]) => `<span class="sus${k !== null && state.solved[k] ? ' cleared' : ''}">${n}</span>`).join('') + '</div>';
+}
 
 /* Each student's code is a word picked from this list by their name. The teacher's checker page uses the same list and rule. */
 const WORDS = 'amber apple arrow aspen badge baker basil beach berry bison blaze bloom board brave bread brick brook brush cabin camel candy canoe cargo cedar chalk charm chess chief cider civic cliff cloud clove coast cobra comet coral crane creek crown daisy delta depot diner dingo disco dough dream drift eagle earth easel elbow ember envoy fable fairy feast fence ferry field flame flask fleet flint flora flute forge forum frost fudge gecko ghost giant glade globe glove grain grape grove guide gulch habit hatch haven hazel heron hippo honey horse hotel igloo inlet ivory jelly jewel joker juice kayak knoll koala label lance latch lemon lever light lilac linen llama lodge lotus lunar mango maple marsh medal melon mercy metal mirth mocha moose mossy motor mound mural noble north novel nutty oasis ocean olive onion opera orbit otter oxide panda paper pasta patch peach pearl pecan penny piano pilot pinto pixel pizza plaza plume polar poppy prism pulse quail quart queen quest quilt radar raven relay ridge rival river robin rocky roost rover ruler sable salad salsa sandy satin scale scarf scout shade shark shell shore skate slate sloth smile solar sonic spark spice spire squid stamp steam stone storm sugar sunny swamp swift table tango tapir tempo thorn tiger toast topaz torch tower trail trout tulip tunic ultra unity valve vapor vault verse vigor vinyl viola vivid wafer waltz whale wheat whisk windy wagon world yacht yodel yeast zebra zesty acorn adobe agate alpha anvil apron atlas bagel banjo baton bench birch blimp bluff bongo bonus boots brass briar bunny cacao cameo canal caper chant chime chirp cocoa condo cubic curve dairy dance denim dunes dwarf elfin emery epoch fiber finch fjord flock focus frond gauze gizmo glint gourd gravy gusto hasty hedge hiker hound husky icing jazzy jumbo karma kiosk kiwis lasso leafy lyric magic mason meter minty moped nifty nylon ozone pansy parka perch plank prawn puppy quick quota rhyme rodeo rumba saber sauna scone shrub sling snack spoke stork sunup swirl tabby tiara tonic trick tuber twirl umber usher vista vocal wharf yummy zippy'.split(' ');
@@ -615,14 +592,14 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 function chrome() {
   const g = document.getElementById('glyphs');
-  let h = '<span class="lbl">Restart code</span>';
+  let h = '<span class="lbl">Case code</span>';
   for (let i = 0; i < 5; i++) { const on = state.letters.includes(i); h += `<span class="slot ${on ? 'on' : ''}">${on ? glyph(i) : ''}</span>`; }
   g.innerHTML = h;
   const t = document.getElementById('track');
   let th = '';
   for (let i = 0; i < SCENES.length; i++) { const cls = state.solved[i] ? 'done' : (state.step === i + 1 ? 'now' : ''); th += `<span class="${cls}"></span>`; }
   t.innerHTML = th;
-  document.getElementById('footnote').textContent = state.name ? `Traveler: ${state.name}. Progress saves in this browser.` : 'Your progress saves in this browser.';
+  document.getElementById('footnote').textContent = state.name ? `Detective: ${state.name}. Progress saves in this browser.` : 'Your progress saves in this browser.';
   const r = document.getElementById('reset');
   r.innerHTML = state.step > 0 ? '<button class="linkbtn" id="rs">Start over</button>' : '';
   const rs = document.getElementById('rs');
@@ -643,19 +620,18 @@ function render() {
 
 function renderStart() {
   app.innerHTML = `<section class="card">
-    <div class="eyebrow">A choose-your-path story in 11 arc-locks</div>
-    <h1>The Fountains Have Stopped</h1>
+    <div class="eyebrow">A choose-your-path mystery · 11 locked clues</div>
+    <h1>Who Stole the Golden Falcon?</h1>
     <div class="story">
-      <p>Calderra is a city carved into the walls of a desert canyon. For three hundred years its Arc Fountains have thrown water across the canyon in long, shining curves to water the terraced gardens on the far side. This morning, they stopped.</p>
-      <p>Master Ilse Varga, the old Fountain-Keeper, presses a brass notebook into your hands. "The Source Engine is at the top of Parabola Pass. Every door between here and there is sealed with an arc-lock, and arc-locks only answer to someone who understands curves. That's you now."</p>
-      <p>A small mechanical heron clicks onto your shoulder. "That's Pip," Varga says. "He's good with lamps and bad with heights."</p>
+      <p>Lady Thornwood's priceless Golden Falcon vanished during last night's storm. Five people had a key to its case. One of them is the thief.</p>
+      <p>Every clue is locked. Solve the problem to unlock it, then decide where to look next.</p>
     </div>
-    <div class="hint"><b>How it works.</b> Solve each arc-lock to move on. After every lock, <b>you choose which way the story goes</b>. Five of the locks hold a glyph of the Engine's restart code. Your code is made just for you, so collect all five and give it to your teacher.</div>
+    <div class="hint"><b>How it works.</b> Solve each problem to unlock a clue, then <b>choose where to search next</b>. Five clues come with a letter of your case code. Your code is made just for you, so give it to your teacher at the end.</div>
     <form class="expr" id="nf">
       <label for="sname">Your first and last name (the code is made from it, so spell it the way your teacher knows it)</label>
       <div class="in"><input type="text" id="sname" autocomplete="name" spellcheck="false" placeholder="First Last"></div>
       <div class="msg no" id="nmsg"></div>
-      <div class="row"><button class="btn" id="go" type="submit">Begin the journey</button></div>
+      <div class="row"><button class="btn" id="go" type="submit">Start the investigation</button></div>
     </form>
   </section>`;
   document.getElementById('nf').onsubmit = e => {
@@ -673,15 +649,16 @@ function renderScene(i) {
   const paras = (alt && alt.intro_b) || sc.intro[prev] || sc.intro.x || sc.intro.a;
   const solved = !!state.solved[i];
   let h = `<section class="card">
-    <div class="eyebrow">Lock ${i + 1} of ${SCENES.length}</div>
+    <div class="eyebrow">Clue ${i + 1} of ${SCENES.length}</div>
+    ${suspectBoard()}
     <h2>${sc.title}</h2>
     <div class="story">${paras.map(p => `<p>${p}</p>`).join('')}</div>
     <div class="lock">
-      <div class="lock-head"><span class="tag">Arc-lock · ${sc.skill}</span></div>
+      <div class="lock-head"><span class="tag">Locked clue · ${sc.skill}</span></div>
       <div class="prompt">${sc.prompt}</div>
       <div id="widget"></div>
       <div id="fb" aria-live="polite"></div>
-      ${solved ? '' : `<div class="row"><button class="btn small ghost" id="hintbtn">Ask Pip for a hint</button></div><div id="hintbox"></div>`}
+      ${solved ? '' : `<div class="row"><button class="btn small ghost" id="hintbtn">Ask Officer Ruiz for a hint</button></div><div id="hintbox"></div>`}
     </div>
     <div id="after"></div>
   </section>`;
@@ -689,7 +666,7 @@ function renderScene(i) {
   const w = document.getElementById('widget');
   if (!solved) {
     const hb = document.getElementById('hintbtn');
-    hb.onclick = () => { document.getElementById('hintbox').innerHTML = `<div class="hint"><b>Pip whispers:</b> ${sc.hint}</div>`; hb.remove(); };
+    hb.onclick = () => { document.getElementById('hintbox').innerHTML = `<div class="hint"><b>Officer Ruiz:</b> ${sc.hint}</div>`; hb.remove(); };
   }
   const done = () => { state.solved[i] = true; if (sc.letter !== undefined && !state.letters.includes(sc.letter)) state.letters.push(sc.letter); save(); chrome(); showAfter(i); const hb = document.getElementById('hintbtn'); if (hb) hb.remove(); };
   const miss = () => { state.tries[i] = (state.tries[i] || 0) + 1; save(); };
@@ -703,13 +680,13 @@ function showAfter(i) {
   const sc = SCENES[i];
   const a = document.getElementById('after');
   let h = `<div class="story"><p>${sc.success}</p></div>`;
-  if (sc.letter !== undefined) h += `<div class="earn"><span class="big">${glyph(sc.letter)}</span><span>Glyph ${sc.letter + 1} of 5 collected. Keep going for the rest of the code.</span></div>`;
+  if (sc.letter !== undefined) h += `<div class="earn"><span class="big">${glyph(sc.letter)}</span><span>Code letter ${sc.letter + 1} of 5 found. Keep going for the rest of your case code.</span></div>`;
   if (sc.final) {
-    h += `<div class="row"><button class="btn" id="fin">Restart the fountains</button></div>`;
+    h += `<div class="row"><button class="btn" id="fin">Name the thief</button></div>`;
     a.innerHTML = h;
     document.getElementById('fin').onclick = () => { state.step = SCENES.length + 1; save(); render(); };
   } else {
-    h += `<div class="choose-lbl">Which way do you go?</div><div class="choices">` +
+    h += `<div class="choose-lbl">Where do you search next?</div><div class="choices">` +
       sc.choices.map((c, k) => `<button class="choice" data-k="${k}"><b>${c.t}</b>${c.d}</button>`).join('') + `</div>`;
     a.innerHTML = h;
     a.querySelectorAll('.choice').forEach(b => b.onclick = () => {
@@ -851,7 +828,7 @@ function exprWidget(sc, w, solved, done, miss) {
       else msg.textContent = fd.diag(p.f);
     });
     if (anyWrong) { miss(); setFB('no', sc.fields.length > 1 ? 'Some slots are not right yet. Read the notes under each one.' : ''); return; }
-    setFB('ok', 'Correct! The lock accepts your equation' + (sc.fields.length > 1 ? 's.' : '.'));
+    setFB('ok', 'Correct! Clue unlocked.');
     w.innerHTML = `<div class="solved">Solved:<br>${sc.fields.map(f => `<span class="m">${esc(f.show)}</span>`).join('<br>')}</div>`;
     done();
   };
@@ -859,20 +836,21 @@ function exprWidget(sc, w, solved, done, miss) {
 
 function renderEnd() {
   const bold = state.path.filter(p => p === 'a').length, wise = state.path.filter(p => p === 'b').length;
-  const E = bold > wise ? ENDINGS.bold : ENDINGS.wise;
+  void bold; void wise; const E = state.path[9] === 'b' ? ENDINGS.wise : ENDINGS.bold;
   const miss = state.tries.reduce((s, n) => s + (n || 0), 0);
   const route = state.path.map((p, i) => SCENES[i].choices ? SCENES[i].choices[p === 'a' ? 0 : 1].t : null).filter(Boolean);
   const code = [0, 1, 2, 3, 4].map(glyph).join('');
   app.innerHTML = `<section class="card">
-    <div class="eyebrow">Journey complete · ${E.title}</div>
-    <h1>The Fountains Flow Again</h1>
+    <div class="eyebrow">Case closed · ${E.title}</div>
+    <h1>The Falcon Is Found</h1>
     <div class="story">${E.text.map(p => `<p>${p}</p>`).join('')}</div>
-    <div class="choose-lbl">Your restart code</div>
+    <div class="suspects"><span class="slbl">Thief</span>${SUSPECTS.map(([n, k]) => `<span class="sus ${k === null ? 'guilty' : 'cleared'}">${n}</span>`).join('')}</div>
+    <div class="choose-lbl">Your case code</div>
     <div class="code" aria-label="Completion code ${code.split('').join(' ')}">${code}</div>
-    <div class="hint">This code belongs to <b>${esc(state.name)}</b>. Give your name and this five-letter code to your teacher to show you finished all ${SCENES.length} arc-locks. Another student's code won't match your name.</div>
-    <div class="stats"><span>Locks opened: ${SCENES.length} / ${SCENES.length}</span><span>Wrong tries along the way: ${miss}</span><span>Ending: ${E.title}</span></div>
+    <div class="hint">This code belongs to <b>${esc(state.name)}</b>. Give your name and this five-letter code to your teacher to show you unlocked all ${SCENES.length} clues. Another student's code won't match your name.</div>
+    <div class="stats"><span>Clues found: ${SCENES.length} / ${SCENES.length}</span><span>Wrong tries along the way: ${miss}</span><span>Ending: ${E.title}</span></div>
     <div class="route"><b>Your route:</b> ${route.map(esc).join(' → ')}</div>
-    <div class="row"><button class="btn ghost" id="again">Play again and take a different path</button></div>
+    <div class="row"><button class="btn ghost" id="again">Play again and search a different way</button></div>
   </section>`;
   document.getElementById('again').onclick = () => { state = fresh(); save(); render(); };
   window.scrollTo({ top: 0 });

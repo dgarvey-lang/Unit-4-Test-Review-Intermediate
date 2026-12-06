@@ -1,6 +1,6 @@
-# Unit 4 Test Review (Intermediate): Parabola Pass
+# Unit 4 Test Review (Intermediate): The Golden Falcon Case
 
-A choose-your-path story for reviewing quadratics. Students solve 11 arc-locks to restart the fountains of a desert city, and after each lock they choose which way the story goes. Each path leads to a different version of the next problem, so students practice the same skill with different numbers.
+A choose-your-path mystery for reviewing quadratics. Someone stole Lady Thornwood's Golden Falcon, and five people had a key. Students solve 11 problems to unlock 11 clues, crossing suspects off as they go, and after each clue they choose where to search next. Each path leads to a different version of the next problem, so students practice the same skill with different numbers.
 
 ## The 11 problems
 
